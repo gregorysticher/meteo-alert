@@ -1,15 +1,6 @@
 {
   "episodes": [
     {
-      "debut": "2026-11-15",
-      "fin": "2026-11-23",
-      "total": 184.8,
-      "duree": 9,
-      "annule": false,
-      "horizon": "2026-11-23",
-      "cmHorizon": 19.2
-    },
-    {
       "debut": "2026-11-25",
       "fin": "2026-11-26",
       "total": 13.9,
@@ -19,5 +10,5 @@
       "cmHorizon": 0
     }
   ],
-  "updatedAt": "2026-11-26T07:03:33.085Z"
+  "updatedAt": "2026-12-01T04:24:06.744Z"
 }
