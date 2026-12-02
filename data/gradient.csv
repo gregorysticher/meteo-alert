@@ -1243,3 +1243,7 @@ ts,spot,station,air_c,eau_c,gradient_c
 202612012100,reposoir,GVE,0.1,8.8,-8.7
 202612012100,vengeron,GVE,0.1,9.0,-8.9
 202612012100,bouveret,BOU,2.8,8.7,-5.9
+202612020100,cologny,GVE,-1.2,8.4,-9.6
+202612020100,reposoir,GVE,-1.2,8.7,-9.9
+202612020100,vengeron,GVE,-1.2,8.9,-10.1
+202612020100,bouveret,BOU,2.7,8.6,-5.9
