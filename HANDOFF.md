@@ -88,6 +88,7 @@ Seul **DASHBOARD** est affiché ; il fusionne (Plugin Merge) les autres.
 | Météo Carouge | 394232 | Polling Open-Meteo | `M` | Prévisions, 7 jours, pluie, UV, phénomènes, rafales (VENT FORT) |
 | Neige Les Collines | 395305 | Polling Open-Meteo (16 j) | `S` | Chutes, hauteur au sol |
 | Détail vent et neige (ex-Vent Wingfoil, renommé le 2026-11-11) | 471074 | Webhook (alimenté par `wind-alert`) | `W` | Données du DASHBOARD ; son propre markup est la page détail vent et neige |
+| Maison (D-011, 2026-12-09) | 564658 | Webhook (alimenté par Homey, flow avancé « Température moyenne maison → TRMNL », toutes les 15 min) | `H` | Moyenne des vannes hors salles de bain, valeur principale INTÉRIEUR. Sans markup, masqué dans la playlist |
 
 Wind Forecast (392131), recette obsolète, a été désinstallé le 2026-11-08.
 

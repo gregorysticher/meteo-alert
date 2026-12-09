@@ -160,3 +160,22 @@ d'abord (`data/neige.csv`, `modele=long`), on n'affiche pas.
 
 **Reste au plugin Neige (395305) : la hauteur au sol seule.** Il interroge Open-Meteo sans
 `models`, sur 16 jours : il ne doit plus fournir aucune chute à l'écran.
+
+## Plugin « Maison » (564658, D-011) : hors `meteo-alert`
+
+Producteur : Homey Pro, flow avancé « Température moyenne maison → TRMNL » (toutes les
+15 min), carte « Make an HTTP request » en POST vers le webhook du plugin. L'URL du webhook
+n'est écrite que dans Homey et dans TRMNL (ce dépôt est public). Le DASHBOARD le lit sous `H`.
+
+```json
+{"merge_variables": {"t_maison": 19.9, "date": "09-12-2026", "heure": "20:45"}}
+```
+
+| Champ | Type | Sens | Écran |
+|---|---|---|---|
+| `t_maison` | nombre, °C, 0,1 | Moyenne simple des vannes Netatmo hors salles de bain (salon, cuisine, chambre Greg, chambre Adrien, pièce secrète Adrien), calculée par Homey | Valeur principale INTÉRIEUR, « Moy. maison · Salon x° » |
+| `date` | texte `JJ-MM-AAAA`, heure locale | Jeton « Date » de Homey à l'envoi | Âge (badge MAISON PÉRIMÉ au-delà de `SEUIL_PERIME_MIN`) |
+| `heure` | texte `HH:MM`, heure locale | Jeton « Heure » de Homey à l'envoi | idem |
+
+Sans `t_maison` : « — » et badge MAISON HORS LIGNE. L'écran ne retombe jamais sur le
+module principal comme valeur principale.

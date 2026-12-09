@@ -1,6 +1,6 @@
 # TODO — Weather station (meteo-alert + TRMNL)
 
-Dernière mise à jour : 2026-11-26
+Dernière mise à jour : 2026-12-09
 Session : Weather Station — https://claude.ai/code/session_01V44DmrGmT76TSq2yZ4XBUY — PC claude://claude.ai/epitaxy/local_0979867e-6d1b-45c0-973d-5fd7476274f3
 Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
@@ -25,6 +25,9 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
       à 22h : probable, pas encore prouvé. TRMNL force un rafraîchissement à chaque bord de
       l'horaire (7h00 et 22h01, hors du rythme de 15 min, vu les 21 et 23.11). Pour le
       prouver : un soir, milieu deux fois vers 21h45, puis regarder l'écran après 22h05.
+- [ ] **Écran du salon, moyenne maison (D-011)** : variante A en service (« 20.2° »,
+      « Moy. maison · Salon 21.9° »). Me dire si tu préfères la variante C (salon sur une
+      2e ligne) ou autre chose ; images envoyées le 2026-12-09.
 - [ ] **Second écran vide** : le signaler avec l'heure s'il revient (non
       reproduit le 2026-11-07). Spec B2.
 
@@ -69,6 +72,10 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ## Fait récemment
 
+- [x] 2026-12-09 — D-011 en service : plugin TRMNL « Maison » (564658, webhook, masqué
+      dans la playlist), alimenté par le flow Homey toutes les 15 min ; valeur principale
+      INTÉRIEUR = moyenne des vannes hors salles de bain, module principal en petit ;
+      badge MAISON PÉRIMÉ au-delà de 25 min, MAISON HORS LIGNE sans donnée.
 - [x] 2026-11-26 — D-010 en service : une relance programmée est inscrite
       (`data/relance-neige.json`) ; toute évaluation réussie l'efface ; jamais terminée
       30 min après l'heure prévue → run suivant rouge, évaluation faite. Mail au plus 13 h

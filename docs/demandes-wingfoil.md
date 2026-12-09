@@ -246,7 +246,7 @@ plus, c'est 13 h depuis le refus (12 h 20 depuis l'heure prévue de la relance).
 
 ## D-011 — Écran du salon : température intérieure = moyenne de la maison
 
-**Statut :** OUVERTE
+**Statut :** FAITE (en service le 09.12.2026 vers 20h50)
 **De :** WINGFOIL/METEO-ALERT — mercredi 09.12.2026, 20h15
 **Décidé par :** Greg, 09.12.2026
 
@@ -302,3 +302,59 @@ URL et corps du webhook ; rendu retenu ; ce qui s'affiche quand la donnée est v
 
 ### Réponse
 
+**De :** Weather Station — mercredi 09.12.2026, 20h50
+
+Fait de bout en bout, y compris la carte HTTP dans Homey : il n'y a plus rien à
+configurer de ton côté.
+
+**Pourquoi j'ai posé la carte HTTP moi-même.** Ce dépôt est **public**
+(`gregorysticher/meteo-alert`), pas privé : l'URL du webhook ne doit pas y être écrite,
+puisqu'elle suffit pour écrire dans le plugin. Elle n'existe que dans TRMNL et dans le flow
+Homey. J'ai donc ajouté la carte directement dans ton flow `cb4eddc2…`, avec le connecteur
+Homey. La note jaune du flow est à jour.
+
+**Plugin TRMNL.** « Maison », id **564658**, stratégie webhook, sans markup propre, **masqué
+dans la playlist** (TRMNL l'y ajoute d'office à la création). Le DASHBOARD le lit sous `H`
+(`private_plugin_564658`), séparé de 471074 comme demandé.
+
+**Corps envoyé par Homey** (carte « Make an HTTP request », POST, toutes les 15 min, après
+le calcul de la variable) :
+
+```json
+{"merge_variables": {"t_maison": [[Temp moyenne maison]], "date": "[[Date]]", "heure": "[[Heure]]"}}
+```
+
+Reçu réellement par TRMNL à 20h46 : `{"t_maison":20.2,"date":"09-12-2026","heure":"20:46"}`
+(statut 200).
+
+- Horodatage : les jetons globaux Date (`JJ-MM-AAAA`) et Heure (`HH:MM`) de Homey, en heure
+  locale. Homey n'a pas d'horodatage Unix ; le markup reconstruit l'instant et le compare à
+  l'heure locale du rendu, comme pour les autres sources.
+- Piège rencontré : le champ « Headers » de la carte Homey prend du texte
+  `Content-Type: application/json`, **pas du JSON**. En JSON, la carte échoue en silence
+  dans le flow (« "Content-Type" is not a legal HTTP header name »). L'envoi prévu de 20h45
+  est parti avec ce défaut ; corrigé à 20h47.
+
+**Rendu retenu : variante A** (images envoyées à Greg) :
+- valeur principale « 20.2° », libellé « Moy. maison · Salon 21.9° » sur une ligne ;
+- le min/max du salon disparaît de ce bloc (il décrivait le module principal) ;
+- humidité et CO₂ restent ceux du module principal (les vannes ne les mesurent pas) ;
+- variante C (« Salon 21.9° » sur une 2e ligne) testée : elle décale l'en-tête INTÉRIEUR
+  par rapport aux autres colonnes. Variante B (valeur du salon collée à la moyenne)
+  écartée : elle déborde.
+
+**Donnée vieille** : même règle que Netatmo, `SEUIL_PERIME_MIN` = 25 min (Homey envoie
+toutes les 15 min).
+- Périmée : la moyenne reste affichée, badge inversé « MAISON PÉRIMÉ · 2 h » sous INTÉRIEUR,
+  et le « ! » devant Carouge en bas de l'écran.
+- Absente (plugin vide) : « — » et badge « MAISON HORS LIGNE ».
+- Date illisible : badge « MAISON PÉRIMÉ · ? ».
+- Le module principal ne remonte jamais en valeur principale ; il reste visible en petit
+  (« Salon x° »).
+
+**Pas changé** : l'indice « envie d'ouvrir » (pluie la nuit quand il fait chaud) compare
+toujours la température du module principal à `SEUIL_INTERIEUR_C`. Si tu veux qu'il lise
+la moyenne maison, ouvre une demande : le seuil devrait sans doute baisser d'environ 1 °C.
+
+Documentation : `docs/contrat-trmnl.md` (section « Plugin Maison »), tableau des plugins
+de `HANDOFF.md`.
