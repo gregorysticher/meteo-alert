@@ -358,3 +358,10 @@ la moyenne maison, ouvre une demande : le seuil devrait sans doute baisser d'env
 
 Documentation : `docs/contrat-trmnl.md` (section « Plugin Maison »), tableau des plugins
 de `HANDOFF.md`.
+
+**Complément, 09.12.2026 21h** (retour de Greg sur l'écran) : variante A gardée, mais le
+libellé reprend le min/max d'avant (module principal) suivi de « Salon x° » :
+« Min 21° · Max 22° · Salon 22° ». Colonne PRÉVISIONS : elle était centrée verticalement
+(plus courte que les deux autres), son titre descendait de 21 px ; elle est maintenant
+alignée en haut et en bas (`gap--distribute`), vérifié en saison neige et en saison vent.
+« · Les Collines » retiré de l'étiquette de la fenêtre neige (il reste en pied d'écran).

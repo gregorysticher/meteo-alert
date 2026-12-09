@@ -173,7 +173,7 @@ n'est écrite que dans Homey et dans TRMNL (ce dépôt est public). Le DASHBOARD
 
 | Champ | Type | Sens | Écran |
 |---|---|---|---|
-| `t_maison` | nombre, °C, 0,1 | Moyenne simple des vannes Netatmo hors salles de bain (salon, cuisine, chambre Greg, chambre Adrien, pièce secrète Adrien), calculée par Homey | Valeur principale INTÉRIEUR, « Moy. maison · Salon x° » |
+| `t_maison` | nombre, °C, 0,1 | Moyenne simple des vannes Netatmo hors salles de bain (salon, cuisine, chambre Greg, chambre Adrien, pièce secrète Adrien), calculée par Homey | Valeur principale INTÉRIEUR ; libellé « Min x° · Max y° · Salon z° » (min/max et valeur du module principal) |
 | `date` | texte `JJ-MM-AAAA`, heure locale | Jeton « Date » de Homey à l'envoi | Âge (badge MAISON PÉRIMÉ au-delà de `SEUIL_PERIME_MIN`) |
 | `heure` | texte `HH:MM`, heure locale | Jeton « Heure » de Homey à l'envoi | idem |
 
