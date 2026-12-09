@@ -365,3 +365,11 @@ libellé reprend le min/max d'avant (module principal) suivi de « Salon x° » 
 (plus courte que les deux autres), son titre descendait de 21 px ; elle est maintenant
 alignée en haut et en bas (`gap--distribute`), vérifié en saison neige et en saison vent.
 « · Les Collines » retiré de l'étiquette de la fenêtre neige (il reste en pied d'écran).
+
+**Complément, 09.12.2026 22h30** (2e retour de Greg) : tailles de police de PRÉVISIONS
+alignées sur les deux autres colonnes. Min/Max jour passe de `value--large` (58 px) à
+`value--xxlarge` (96 px), neige au sol de la taille par défaut (38 px) à `value--large`,
+les deux avec `data-value-fit="true"` (Fit Value du framework TRMNL) : la police se réduit
+seule si le texte dépasse la colonne (vérifié : « -12–-3° » tient en 60 px,
+« 53·+5·+55 » en 52 px). Les trois lignes sont alignées à 3 px près. « Les Collines »
+reste en pied d'écran (choix de Greg).

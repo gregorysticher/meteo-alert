@@ -74,7 +74,8 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
       INTÉRIEUR = moyenne des vannes hors salles de bain, module principal en petit ;
       badge MAISON PÉRIMÉ au-delà de 25 min, MAISON HORS LIGNE sans donnée. Retour de Greg
       le soir même : libellé « Min · Max · Salon » (min/max du module principal), colonne
-      PRÉVISIONS alignée en haut (gap--distribute), « · Les Collines » retiré de la fenêtre neige.
+      PRÉVISIONS alignée en haut (gap--distribute), « · Les Collines » retiré de la fenêtre neige ;
+      puis polices de PRÉVISIONS alignées sur les autres colonnes (xxlarge/large + data-value-fit).
 - [x] 2026-11-26 — D-010 en service : une relance programmée est inscrite
       (`data/relance-neige.json`) ; toute évaluation réussie l'efface ; jamais terminée
       30 min après l'heure prévue → run suivant rouge, évaluation faite. Mail au plus 13 h
