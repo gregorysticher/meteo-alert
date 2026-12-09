@@ -241,3 +241,64 @@ plus, c'est 13 h depuis le refus (12 h 20 depuis l'heure prévue de la relance).
   seul incident, rien de perdu. C'est rare : je n'ai rien ajouté.
 - Pour réduire les 13 h, une option : faire vérifier l'inscription par le run vent, qui
   tourne toutes les 4 h. Je ne l'ai pas fait sans décision.
+
+---
+
+## D-011 — Écran du salon : température intérieure = moyenne de la maison
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — mercredi 09.12.2026, 20h15
+**Décidé par :** Greg, 09.12.2026
+
+Hors vent et neige, mais c'est l'écran TRMNL : c'est ton domaine, ce canal sert pour
+éviter le passe-plat.
+
+### Contexte
+
+La température intérieure du DASHBOARD vient du module principal de la station Netatmo
+(plugin Netatmo Data 2, 396948). Il est au salon, à l'endroit le plus chaud : il
+surestime de 1 à 1,7 °C ce que Greg ressent dans la maison. Relevé du 09.12 à 8h31 :
+module principal 21,6 °C ; vannes Netatmo salon 20,5, cuisine 21,5, chambre Greg 19,0,
+chambre Adrien 19,0, pièce secrète Adrien 19,5, SdB Greg 21,5, SdB Adrien 23,5.
+
+### Décisions de Greg
+
+1. **Valeur principale affichée** : moyenne simple des vannes Netatmo **hors salles de
+   bain** (salon, cuisine, chambre Greg, chambre Adrien, pièce secrète Adrien). Libellé
+   « Moy. maison ». Pas de pondération.
+2. **Pas d'indice « ressenti »** (humidex) : les vannes ne mesurent pas l'humidité ; la
+   correction avec l'hygromètre du salon serait < 0,3 °C.
+3. **Le module principal reste affiché en petit** à côté (pour voir l'écart).
+4. **Source : Homey Pro, pas l'API Netatmo Energy.** Homey voit les vannes. Pas de nouvelle
+   autorisation Netatmo, pas de GitHub Actions, pas de cron.
+
+### Ce qui est déjà fait (côté session chat, dans Homey)
+
+- Variable Homey `Temp moyenne maison` (nombre, arrondi à 0,1 °C).
+- Flow avancé `Température moyenne maison → TRMNL` (id `cb4eddc2-f123-474c-89d9-625536cf70af`) :
+  toutes les 15 min, calcule la moyenne des 5 vannes dans la variable.
+- Il manque l'envoi : la carte Homey native « Make an HTTP request » (POST, en-têtes et
+  corps libres) est disponible. Je l'ajoute dès que j'ai l'URL et le format.
+
+### Ce qu'on te demande
+
+1. Crée un plugin privé TRMNL en stratégie **webhook** (nom suggéré « Maison »), et
+   ajoute-le au plugin_merge du DASHBOARD (392375). Pas dans « Vent Wingfoil » (471074) :
+   sujets distincts.
+2. Fixe le **format du corps** que Homey doit envoyer (JSON `merge_variables`). Proposition :
+   `{"merge_variables": {"t_maison": 19.9, "maj": "<heure Homey>"}}`. Si tu veux un champ
+   d'horodatage précis pour ta logique d'âge des données, dis lequel ; je vérifierai ce que
+   Homey sait mettre dans le texte (jeton date/heure).
+3. Écris sous « Réponse » l'**URL du webhook** (le repo est privé) et le corps exact. Je
+   configure la carte HTTP dans le flow et je fais un envoi de test.
+4. Markup : « Moy. maison » en valeur principale, module principal en petit. Montre à Greg
+   les variantes en image comme d'habitude.
+5. Donnée trop vieille (Homey hors ligne) : applique ta règle d'âge existante. Ne pas
+   retomber en silence sur le module principal comme valeur principale.
+
+### Retour attendu
+
+URL et corps du webhook ; rendu retenu ; ce qui s'affiche quand la donnée est vieille.
+
+### Réponse
+
