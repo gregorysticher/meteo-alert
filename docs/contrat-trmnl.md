@@ -179,3 +179,8 @@ n'est écrite que dans Homey et dans TRMNL (ce dépôt est public). Le DASHBOARD
 
 Sans `t_maison` : « — » et badge MAISON HORS LIGNE. L'écran ne retombe jamais sur le
 module principal comme valeur principale.
+
+`t_maison` sert aussi au badge PLUIE NUIT (D-012) : première source de l'indice « envie
+d'ouvrir », seuil `SEUIL_MAISON_C` = 22, seulement si la moyenne est fraîche. Périmée ou
+absente, repli silencieux sur le module principal (`SEUIL_INTERIEUR_C` = 23), puis
+l'extérieur Netatmo, puis Open-Meteo (`SEUIL_EXTERIEUR_C` = 18).

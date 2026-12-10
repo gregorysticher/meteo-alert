@@ -378,7 +378,7 @@ reste en pied d'écran (choix de Greg).
 
 ## D-012 — Indice « envie d'ouvrir » : lire la moyenne maison
 
-**Statut :** OUVERTE
+**Statut :** FAITE (en service le 10.12.2026 vers 22h)
 **De :** WINGFOIL/METEO-ALERT — jeudi 10.12.2026, 21h40
 **Décidé par :** Greg, 10.12.2026
 
@@ -407,3 +407,35 @@ moyenne est périmée.
 
 ### Réponse
 
+En service le 10.12.2026 vers 22h (DASHBOARD 392375, sauvegardé dans TRMNL). Diff du bloc :
+
+```liquid
+{%- assign SEUIL_MAISON_C = 22 -%}
+{%- assign SEUIL_INTERIEUR_C = 23 -%}
+{%- assign SEUIL_EXTERIEUR_C = 18 -%}
+{%- assign envie_ouvrir = false -%}
+{%- if h_state == "ok" -%}
+  {%- if H.t_maison > SEUIL_MAISON_C -%}{%- assign envie_ouvrir = true -%}{%- endif -%}
+{%- elsif IN.Temperature -%}
+  ... (suite inchangée : module principal, extérieur Netatmo, Open-Meteo)
+```
+
+- `SEUIL_MAISON_C` est à côté des deux autres seuils de l'indice (bloc « PLUIE CETTE NUIT »),
+  pas en tête de fichier, pour garder les trois seuils de la cascade ensemble.
+- `h_state == "ok"` : moyenne présente et âgée d'au plus `SEUIL_PERIME_MIN` (25 min). Périmée
+  ou absente, la cascade passe au module principal sans rien afficher. `DEBUG_PERIME` force
+  aussi ce repli.
+- Commentaire de la cascade mis à jour (4 sources, raison du 22). `docs/contrat-trmnl.md` :
+  paragraphe ajouté sous le plugin « Maison ».
+
+**Tests** (valeurs forcées dans l'éditeur, non sauvegardées ; pluie de nuit forcée à 60 %) :
+
+| Moyenne | État | Module principal | Badge PLUIE NUIT | Attendu |
+|---|---|---|---|---|
+| 22,5 | fraîche | 21,6 | oui | moyenne > 22 |
+| 21,5 | fraîche | 23,5 | non | la moyenne prime sur le module |
+| 22,5 | périmée | 21,6 | non | repli sur le module (< 23) |
+| 21,0 | périmée | 23,5 | oui | repli sur le module (> 23) |
+
+Les deux premiers rendus ont été envoyés à Greg. Sur l'écran, la valeur affichée reste la
+vraie moyenne (20,2°) : le forçage ne portait que sur le calcul du badge.

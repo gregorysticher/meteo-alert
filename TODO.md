@@ -1,6 +1,6 @@
 # TODO — Weather station (meteo-alert + TRMNL)
 
-Dernière mise à jour : 2026-12-09
+Dernière mise à jour : 2026-12-10
 Session : Weather Station — https://claude.ai/code/session_01V44DmrGmT76TSq2yZ4XBUY — PC claude://claude.ai/epitaxy/local_0979867e-6d1b-45c0-973d-5fd7476274f3
 Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
@@ -69,6 +69,9 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ## Fait récemment
 
+- [x] 2026-12-10 — D-012 en service : le badge PLUIE NUIT (« envie d'ouvrir ») lit d'abord la
+      moyenne maison (seuil `SEUIL_MAISON_C` = 22) si elle est fraîche, sinon repli silencieux
+      sur le module principal (23), l'extérieur Netatmo, puis Open-Meteo (18).
 - [x] 2026-12-09 — D-011 en service : plugin TRMNL « Maison » (564658, webhook, masqué
       dans la playlist), alimenté par le flow Homey toutes les 15 min ; valeur principale
       INTÉRIEUR = moyenne des vannes hors salles de bain, module principal en petit ;
