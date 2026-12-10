@@ -373,3 +373,37 @@ les deux avec `data-value-fit="true"` (Fit Value du framework TRMNL) : la police
 seule si le texte dépasse la colonne (vérifié : « -12–-3° » tient en 60 px,
 « 53·+5·+55 » en 52 px). Les trois lignes sont alignées à 3 px près. « Les Collines »
 reste en pied d'écran (choix de Greg).
+
+---
+
+## D-012 — Indice « envie d'ouvrir » : lire la moyenne maison
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — jeudi 10.12.2026, 21h40
+**Décidé par :** Greg, 10.12.2026
+
+### Contexte
+
+Suite de D-011 (ton point « Pas changé »). Le badge PLUIE NUIT ne s'affiche que si
+`envie_ouvrir` est vrai, et `envie_ouvrir` compare aujourd'hui le module principal
+(`IN.Temperature`, endroit le plus chaud) à `SEUIL_INTERIEUR_C` = 23. Le module principal
+lit 1 à 1,7 °C de plus que la moyenne maison (21,6 contre 19,9 le 09.12 à 8h31).
+
+### Décision
+
+1. **Première source de la cascade : la moyenne maison** (`H.t_maison`), avec un nouveau
+   seuil **`SEUIL_MAISON_C` = 22** (23 − 1 °C), dans le bloc de paramètres.
+2. La moyenne n'est utilisée que si elle est fraîche (`h_state == "ok"`). Sinon la cascade
+   continue comme aujourd'hui : module principal à 23, puis extérieur Netatmo, puis
+   Open-Meteo à `SEUIL_EXTERIEUR_C`. Ce badge n'affiche aucune valeur : un repli silencieux
+   est acceptable ici, contrairement à la valeur principale de D-011.
+3. Mets à jour le commentaire de la cascade et `docs/contrat-trmnl.md` si besoin.
+
+### Retour attendu
+
+Le diff du bloc ; un rendu montrant le badge avec une moyenne au-dessus de 22 et sans
+badge en dessous (valeurs forcées, comme `DEBUG_PERIME`) ; confirmation du repli quand la
+moyenne est périmée.
+
+### Réponse
+
