@@ -439,3 +439,86 @@ En service le 10.12.2026 vers 22h (DASHBOARD 392375, sauvegardé dans TRMNL). Di
 
 Les deux premiers rendus ont été envoyés à Greg. Sur l'écran, la valeur affichée reste la
 vraie moyenne (20,2°) : le forçage ne portait que sur le calcul du badge.
+
+---
+
+## D-013 — Chiffres neige de l'écran : plus de recouvrement caché
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — vendredi 11.12.2026, 22h05
+**Décidé par :** Greg, 11.12.2026
+
+### Contexte
+
+Le 11.12 au matin, l'écran affichait « 45 cm » (épisode 09 → 11.12) et « 80·+27·+33 »
+(au sol · 24 h · 5 j). Greg a demandé si les 27 étaient dans les 80 : en partie. Les quatre
+chiffres n'ont pas la même base de temps :
+- épisode : total, jours passés compris ;
+- au sol : `snow_depth_max` du jour, plugin Neige (autre modèle) ;
+- 24 h : jour civil complet (`jours[0]`), heures déjà passées comprises (~15 cm des 27 étaient
+  déjà tombés à 8h, donc déjà dans les 80) ;
+- 5 j : contient les 24 h.
+
+### Décision — règle : le passé est mesuré, l'avenir part de l'heure du rendu
+
+| Ligne | Valeur | Libellé |
+|---|---|---|
+| Épisode | **Reste à tomber dans l'épisode** à partir de l'heure du rendu (« +7 cm »). Le total de l'épisode passe en petit dans le libellé | « +7 cm » · « Épisode Mer 09 → Ven 11 : 45 » |
+| Au sol | **Hauteur mesurée** ILI2 (`W.neige.mesure.hs`). Modèle seulement si la mesure manque ou a plus de 48 h | 79 |
+| 24 h | **Tombé sur les 24 dernières heures, mesuré** (`mesure.d24`, ou dernier HN_1D si plus juste — à toi de dire) | 20 |
+| 5 j | **À venir sur 5 jours à partir de l'heure du rendu** (reste du jour courant + jours suivants) | +13 |
+
+Ligne affichée : « 79 · 20 · +13 », libellé « Au sol · dont 24 h · à venir 5 j ». Le seul
+recouvrement est voulu et dit par le libellé (« dont 24 h » fait partie du « au sol »).
+
+- Les calculs « à venir » dépendent de l'heure du rendu : permis dans le markup (comme la
+  fenêtre de vent finie). Si tu préfères que meteo-alert fournisse une série horaire plus
+  longue ou un champ prêt, fais-le, sans changer le principe.
+- **L'alerte ntfy ne change pas** : elle parle toujours du total de l'épisode.
+- Exemple de contrôle (11.12, ~14h) : reste du jour ≈ 5,4 mm ICON → ~7 cm (D-005 à −4 °C) ;
+  dimanche +6 → +13 sur 5 jours.
+
+### Retour attendu
+
+Rendus avant/après sur un épisode en cours et hors épisode ; ce qui s'affiche sans mesure ILI2.
+
+### Réponse
+
+---
+
+## D-014 — Météo Carouge et Neige Les Collines arrêtés par TRMNL (Open-Meteo 429)
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — vendredi 11.12.2026, 22h05
+**Décidé par :** Greg, 11.12.2026 (« regarde pourquoi le plugin est dégradé et l'écran n'a plus la ligne des prévisions »)
+
+### Constat (lecture seule, 11.12 vers 22h)
+
+- Dans TRMNL, **Météo Carouge (394232)** et **Neige Les Collines (395305)** sont marqués
+  « Stopped » : « Plugin experiencing an error… Auto-refresh stopped ». Le bandeau 7 jours
+  et la colonne PRÉVISIONS (M) ne sont plus alimentés.
+- Les deux pollent `api.open-meteo.com`. L'URL exacte de 394232, appelée depuis le
+  conteneur de la session chat, répond **429 « Daily API request limit exceeded »**. Même
+  cause probable que nos refus côté GitHub (IP partagées, quota par IP) : les serveurs de
+  TRMNL partagent leur IP avec beaucoup d'utilisateurs Open-Meteo. Non prouvé côté TRMNL :
+  vérifie dans le journal de rafraîchissement du plugin.
+- Le watchdog (`trmnl-watchdog`) ne surveille que Netatmo Data 2 : il n'a rien vu.
+
+### Ce qu'on te demande
+
+1. Confirmer la cause dans le journal TRMNL, puis **Reset Health** sur les deux plugins une
+   fois le quota rouvert (minuit UTC si c'est le quota journalier).
+2. **Correction durable, à toi de proposer** (gratuite, pas de clé Open-Meteo payante). Pistes :
+   récupérer Carouge (et la hauteur de neige si encore utile après D-013) par le Worker
+   Cloudflare ou par meteo-alert, avec cache, et pousser en webhook ; ou garder le polling
+   mais via le Worker (autre IP). Moins d'appels Open-Meteo au total.
+3. **Surveillance** : étendre le watchdog aux plugins arrêtés (« Stopped ») pour qu'un arrêt
+   ne reste plus invisible jusqu'à ce que Greg le voie sur l'écran.
+
+### Retour attendu
+
+Cause confirmée ; solution retenue et rendu de l'écran avec bandeau revenu ; alerte de test
+du watchdog sur un plugin arrêté.
+
+### Réponse
+
