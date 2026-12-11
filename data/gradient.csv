@@ -1745,3 +1745,9 @@ ts,spot,station,air_c,eau_c,gradient_c
 202612111300,coppet,CGI,8.7,8.3,0.4
 202612111300,nyon,CGI,8.7,8.2,0.5
 202612111300,bouveret,BOU,8.5,7.9,0.6
+202612111500,cologny,GVE,8.8,8.2,0.6
+202612111500,reposoir,GVE,8.8,8.1,0.7
+202612111500,vengeron,GVE,8.8,8.2,0.6
+202612111500,coppet,CGI,8.3,8.3,-0.0
+202612111500,nyon,CGI,8.3,8.2,0.1
+202612111500,bouveret,BOU,8.6,7.9,0.7
