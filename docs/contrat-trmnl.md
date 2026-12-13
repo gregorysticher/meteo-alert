@@ -131,13 +131,14 @@ L'écran grise les jours déjà passés au moment du rendu.
 | `lieu` | texte | Nom du lieu |
 | `min` | cm | Cumul à venir minimal pour montrer une chute sans inversion (`AFFICHAGE_NEIGE_CM`) |
 | `jour` | `AAAA-MM-JJ` local | Date du run |
-| `jours` | tableau de `{ d, cm }` | Série prévue depuis le jour du run, en cm de neige selon la conversion D-005 (`snow-conversion.mjs`), la même que l'alerte. L'écran en tire « 24 h » et « 5 j » selon la date du rendu |
+| `jours` | tableau de `{ d, cm }` | Série prévue depuis le jour du run, en cm de neige selon la conversion D-005 (`snow-conversion.mjs`), la même que l'alerte. L'écran en tire « à venir 5 j » : reste d'aujourd'hui (heures pas finies de `h`) + jours suivants (D-013, depuis le 2026-12-13) |
 | `episodes` | tableau | Épisodes ouverts par ordre de priorité, mêmes champs que `episode`. L'écran prend le premier qui n'est pas fini au moment du rendu |
 | `j0` | cm, entier | Chute prévue le jour du run |
 | `j5` | cm, entier | Chute prévue sur les 5 jours, jour du run compris |
 | `episode` | objet ou null | Premier de `episodes`. Null : aucune chute à montrer |
 | `episode.cm` | cm, entier | Épisode pas commencé : cumul, somme des épisodes qui chevauchent l'annonce, comme l'alerte. Au moment d'une alerte, c'est son chiffre ; ensuite, c'est la valeur courante de la prévision, qui peut monter de moins que `HAUSSE_NEIGE_CM` ou baisser sans message. **Épisode commencé (D-008, depuis le 24.11.2026)** : neige qui reste à tomber à l'heure de l'envoi (`wind-alert`, toutes les 4 h), aujourd'hui compris ; sous `min` cm, l'épisode quitte la liste et le suivant prend sa place. `data/neige-ecran.json` garde le cumul |
 | `episode.total` | cm, entier | Depuis le 24.11.2026 (D-008). Cumul complet de l'épisode, le chiffre de l'alerte, commencé ou non |
+| `episode.deb` | `AAAA-MM-JJ` local | Depuis le 2026-12-13 (D-013). Premier jour de l'épisode entier, commencé ou non : libellé « Épisode Mer 09 → Ven 11 : 45 » (45 = `total`) |
 | `episode.cours` | booléen | Depuis le 24.11.2026 (D-008). Vrai : épisode commencé, `cm` et `de` sont ce qui reste (`de` = premier jour restant avec au moins 1 cm) |
 | `episode.de`, `episode.a` | `AAAA-MM-JJ` local | Premier et dernier jour ; épisode commencé : premier jour restant et dernier jour |
 | `episode.ok` | booléen | Vrai : le cumul atteint le seuil. Libellé inversé. Dans la marge d'annulation : faux, sans message |
@@ -148,6 +149,7 @@ L'écran grise les jours déjà passés au moment du rendu.
 | `jours[].sol` | h entières, ou null | Ensoleillement |
 | `jours[].p` | 0 ou 1 | Jour de poudre : neige de la veille (conversion D-005) ≥ `POUDRE_CM`, soleil ≥ `POUDRE_SOLEIL_H`, rafales < `POUDRE_RAFALES_KMH`, maximum ≤ `POUDRE_TMAX_C` (10 cm, 4 h, 50 km/h, 2 °C par défaut). Libellé inversé |
 | `alt` | m | Altitude du lieu (2022), pour le titre |
+| `hmod` | cm entiers, ou null | Depuis le 2026-12-13 (D-013). Hauteur au sol du modèle, jour du run (`snow_depth_max`, même requête que l'alerte). Repli du DASHBOARD quand `mesure` manque ou a 48 h ou plus |
 | `h` | objet ou null | Heure par heure, 60 heures à partir de l'heure en cours au run neige : `h0` (début de la première heure, epoch UTC s), `cm` (neige convertie D-005, au dixième), `pl` (pluie du modèle `rain` + `showers`, mm au dixième, sur la même eau que la neige : affichée à part, jamais empilée), `t` (°C entiers). Null dans un tableau : heure absente. L'écran masque les heures finies au moment du rendu et en montre 48 |
 | `mesure` | objet ou null | Ajouté par `wind-alert` à chaque envoi (relevés du dépôt). Station ILI2 : `h` (dernier relevé HS, epoch UTC s), `hs` (cm), `d24` (HS − HS 24 h avant, ou null), `ta` (°C au dixième, ou null), `hn` (trois derniers HN_1D publiés, `{ d, cm }`, lecture J+1 : 24 h jusqu'à 7h le jour `d`). Null sans archive HS ou si le dernier relevé a plus de 48 h |
 | `avalanche` | objet ou null | Ajouté par `wind-alert` à chaque envoi (bulletin SLF du moment, région CH-1312 Monthey - Val d'Illiez) : `niveau` (1 à 5, le plus haut de la journée), `sous` (`-`, `+` ou vide ; − < = < +), `nom` (« fort »…), `pb` (deux problèmes au plus, en français, « dès X m » collé au problème concerné), `debut`, `fin` (validité, epoch UTC s). Null : pas de bulletin publié (vert) ou panne / région absente (run rouge, l'envoi part quand même) |
@@ -158,8 +160,27 @@ l'écran peut alors précéder l'alerte, qui repart au run suivant (run rouge). 
 change, l'alerte neige relance `wind-alert`. Horizon coupé à 5 jours (décidé le 2026-11-08) : au-delà, on mesure
 d'abord (`data/neige.csv`, `modele=long`), on n'affiche pas.
 
-**Reste au plugin Neige (395305) : la hauteur au sol seule.** Il interroge Open-Meteo sans
-`models`, sur 16 jours : il ne doit plus fournir aucune chute à l'écran.
+**Règle du DASHBOARD (D-013, depuis le 2026-12-13) : le passé est mesuré, l'avenir part de l'heure
+du rendu.** « Au sol » = `mesure.hs`, « dont 24 h » = `mesure.d24` (0 si négatif : la neige se tasse),
+« à venir 5 j » et « +x cm » de l'épisode = ce qui reste à tomber. Sans relevé ILI2 de moins de
+48 h : `hmod`, libellé « Sol modèle », et « — » pour les 24 h. Le calcul du reste est refait dans le
+markup avec la même règle que `resteEcran`, car l'écran se rafraîchit entre deux envois.
+
+**Plugin Neige Les Collines (395305) : plus lu par aucun markup depuis le 2026-12-13.**
+
+## Plugin « Météo Carouge » (394232, D-014) : hors `meteo-alert`
+
+Producteur depuis le 2026-12-13 : Homey Pro, flow avancé « Météo Carouge → TRMNL » (toutes les
+30 min). Il lit Open-Meteo depuis la connexion de la maison et envoie la réponse telle quelle au
+webhook du plugin. L'URL du webhook n'est écrite que dans Homey et dans TRMNL. Le DASHBOARD le lit
+sous `M`. Avant : polling par TRMNL, refusé par Open-Meteo (429) le 2026-12-11.
+
+Champs lus : `utc_offset_seconds`, `current.time`, `current.temperature_2m`, `daily` (8 jours :
+`time`, `temperature_2m_max`, `temperature_2m_min`, `uv_index_max`, `weather_code`), `hourly`
+(48 heures : `time`, `precipitation_probability`, `weather_code`, `wind_gusts_10m`).
+
+Une réponse sans prévisions n'est jamais envoyée : l'écran garde les dernières, puis affiche PÉRIMÉ
+après 6 h. Après 12 échecs de suite (6 h), Homey notifie Greg, puis une fois au retour.
 
 ## Plugin « Maison » (564658, D-011) : hors `meteo-alert`
 

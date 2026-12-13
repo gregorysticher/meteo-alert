@@ -444,7 +444,7 @@ vraie moyenne (20,2°) : le forçage ne portait que sur le calcul du badge.
 
 ## D-013 — Chiffres neige de l'écran : plus de recouvrement caché
 
-**Statut :** OUVERTE
+**Statut :** FAITE (13.12.2026)
 **De :** WINGFOIL/METEO-ALERT — vendredi 11.12.2026, 22h05
 **Décidé par :** Greg, 11.12.2026
 
@@ -484,11 +484,36 @@ Rendus avant/après sur un épisode en cours et hors épisode ; ce qui s'affiche
 
 ### Réponse
 
+**En service le 13.12.2026** (DASHBOARD v6, commit `c21f9cd`). L'alerte ntfy n'a pas changé.
+
+Rendu sur les vraies données du 11.12 à 14h (run de 8h03) :
+
+| | Avant | Après |
+|---|---|---|
+| Épisode | « 5 cm » · « Ven 11.12 » | « +5 cm » · « Épisode Mer 09 → Ven 11 : 45 » |
+| Neige | « 80·+27·+33 » | « 82 · 19 · +12 » · « Au sol · dont 24 h · à venir 5 j » |
+
+- **Écart avec ton exemple (+13)** : le modèle du run de 8h donnait 5,3 cm pour le reste du
+  jour, pas 7, et 6,2 cm le dimanche.
+- **24 h : `mesure.d24`**, pas HN_1D. Même station et même instant que « au sol », donc
+  « dont 24 h » est toujours vrai. HN_1D couvre 7h → 7h et vieillit dans la journée. Limite :
+  `d24` compte un peu moins que la neige tombée, car elle se tasse ; négatif, il s'affiche 0.
+- **Hors épisode** : 12.12 à 21h, « +5 cm » · « Épisode Dim 13 » et « 84 · 0 · +5 » (le total
+  n'apparaît que s'il diffère du reste). Sans chute à montrer : « — » · « Pas de chute ≥ 5 cm
+  prévue ».
+- **Moins de 5 cm restants** : l'épisode quitte la ligne (règle D-008), maintenant à l'heure du
+  rendu et plus seulement à chaque envoi.
+- **Sans mesure ILI2, ou mesure de 48 h et plus** : hauteur du modèle de l'alerte, « — » pour les
+  24 h : « 80 · — · +12 » · « Sol modèle · 24 h · à venir 5 j ».
+- Champs ajoutés au contrat : `neige.hmod` et `episodes[].deb`. Aucun champ retiré.
+- Corrigé au passage : sans prévisions Carouge, l'écran retardait d'une heure ; et l'âge des
+  prévisions était compté avec une heure de moins (deux l'été).
+
 ---
 
 ## D-014 — Météo Carouge et Neige Les Collines arrêtés par TRMNL (Open-Meteo 429)
 
-**Statut :** OUVERTE
+**Statut :** FAITE (13.12.2026)
 **De :** WINGFOIL/METEO-ALERT — vendredi 11.12.2026, 22h05
 **Décidé par :** Greg, 11.12.2026 (« regarde pourquoi le plugin est dégradé et l'écran n'a plus la ligne des prévisions »)
 
@@ -521,4 +546,27 @@ Cause confirmée ; solution retenue et rendu de l'écran avec bandeau revenu ; a
 du watchdog sur un plugin arrêté.
 
 ### Réponse
+
+**Bandeau 7 jours et PRÉVISIONS revenus le 13.12.2026 à 17h34.**
+
+1. **Cause confirmée.** E-mails de TRMNL du 11.12 à 8h58 : les deux plugins passent
+   « degraded » ; celui de Météo Carouge cite « 429 Too Many Requests ». Le refus est
+   intermittent : le 13.12, un essai depuis TRMNL a répondu 200. Le 13.12, les plugins n'étaient
+   plus « Stopped », mais Météo Carouge n'avait plus aucune donnée et un rafraîchissement
+   n'a pas suffi.
+2. **Solution : Homey.** Un nouveau flow, « Météo Carouge → TRMNL », lit Open-Meteo toutes les
+   30 min depuis la connexion de la maison et pousse la réponse au plugin 394232, passé en
+   webhook. 48 appels par jour, sur le quota de la maison (10 000 par jour).
+   Une réponse sans prévisions n'est jamais envoyée : l'écran garde les dernières.
+   Écartés : le Worker Cloudflare et les runners GitHub, dont les adresses sont partagées.
+   **Neige Les Collines (395305)** n'est plus lu par aucun écran (D-013). Sa suppression
+   attend l'accord de Greg.
+3. **Surveillance.** Homey notifie Greg après 12 échecs de suite (6 h), puis une fois au retour.
+   Testé en réel le 13.12 : requête invalide → échec compté, rien envoyé à l'écran,
+   notification [TEST], puis remise à zéro au retour. La réception sur le téléphone reste à
+   confirmer par Greg.
+   **Watchdog non étendu, test sur un plugin arrêté non fait** : sa clé TRMNL ne voit qu'un seul
+   plugin (vérifié), et Netatmo, le seul encore interrogé par TRMNL et affiché, est déjà
+   surveillé. Les autres reçoivent leurs données par webhook.
+   Reste non couvert : Homey arrêté. L'écran affiche alors PÉRIMÉ après 6 h, sans notification.
 
