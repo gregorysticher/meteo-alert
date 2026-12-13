@@ -576,8 +576,8 @@ du watchdog sur un plugin arrêté.
    de TRMNL le 13.12.2026, avec l'accord de Greg.
 3. **Surveillance.** Homey notifie Greg après 12 échecs de suite (6 h), puis une fois au retour.
    Testé en réel le 13.12 : requête invalide → échec compté, rien envoyé à l'écran,
-   notification [TEST], puis remise à zéro au retour. La réception sur le téléphone reste à
-   confirmer par Greg.
+   notification [TEST], puis remise à zéro au retour. Reçues par
+   Greg sur son téléphone à 17h34 et 17h35.
    **Watchdog non étendu, test sur un plugin arrêté non fait** : sa clé TRMNL ne voit qu'un seul
    plugin (vérifié), et Netatmo, le seul encore interrogé par TRMNL et affiché, est déjà
    surveillé. Les autres reçoivent leurs données par webhook.

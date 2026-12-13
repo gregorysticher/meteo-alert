@@ -25,8 +25,6 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
       à 22h : probable, pas encore prouvé. TRMNL force un rafraîchissement à chaque bord de
       l'horaire (7h00 et 22h01, hors du rythme de 15 min, vu les 21 et 23.11). Pour le
       prouver : un soir, milieu deux fois vers 21h45, puis regarder l'écran après 22h05.
-- [ ] **Notifications Homey du 13.12 vers 17h35** : confirmer que tu as reçu les deux (« [TEST] plus de
-      prévisions météo depuis 6 h », puis « prévisions météo revenues »). Sinon, me le dire.
 - [ ] **Second écran vide** : le signaler avec l'heure s'il revient (non
       reproduit le 2026-11-07). Spec B2.
 
