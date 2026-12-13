@@ -76,7 +76,7 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 - [x] 2026-12-13 — D-014 en service : prévisions Carouge lues par Homey (flow « Météo Carouge →
       TRMNL », toutes les 30 min) et poussées au plugin 394232 en webhook, après le refus 429
       d'Open-Meteo du 11.12. Notification Homey après 6 h d'échecs, testée.
-- [x] 2026-12-13 — D-013 en service (DASHBOARD v7) : « au sol » et « 24 h » mesurés à ILI2, « à venir
+- [x] 2026-12-13 — D-013 en service (DASHBOARD v8) : « au sol » et « 24 h » mesurés à ILI2, « à venir
       5 j » et reste de l'épisode comptés depuis l'heure du rendu. Champs `hmod` et `deb`. Revue indépendante, 423 tests.
 - [x] 2026-12-10 — D-012 en service : le badge PLUIE NUIT (« envie d'ouvrir ») lit d'abord la
       moyenne maison (seuil `SEUIL_MAISON_C` = 22) si elle est fraîche, sinon repli silencieux

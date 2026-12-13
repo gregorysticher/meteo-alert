@@ -484,7 +484,7 @@ Rendus avant/après sur un épisode en cours et hors épisode ; ce qui s'affiche
 
 ### Réponse
 
-**En service le 13.12.2026** (DASHBOARD v7, commits `c21f9cd` et `68f4e7b`). L'alerte ntfy n'a pas changé.
+**En service le 13.12.2026** (DASHBOARD v8, commits `c21f9cd` et `68f4e7b`). L'alerte ntfy n'a pas changé.
 
 Rendu sur les vraies données du 11.12 à 14h (run de 8h03) :
 
@@ -518,7 +518,8 @@ Rendu sur les vraies données du 11.12 à 14h (run de 8h03) :
   entière (33 cm dans l'exemple du 11.12, contre +12 sur le DASHBOARD). C'est le total de son
   tableau de 5 jours. Je ne l'ai pas changée : la demande ne parlait que des lignes du DASHBOARD.
 - Champs ajoutés au contrat : `neige.hmod` et `episodes[].deb`. Aucun champ retiré.
-- Corrigé au passage : sans prévisions Carouge, l'écran retardait d'une heure ; et l'âge des
+- Corrigé au passage : l'heure « Relevé » des mesures Netatmo périmées était en UTC ; sans prévisions
+  Carouge, l'écran retardait d'une heure ; et l'âge des
   prévisions était compté avec une heure de moins (deux l'été).
 
 ---
