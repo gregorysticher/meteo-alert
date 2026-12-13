@@ -484,14 +484,14 @@ Rendus avant/après sur un épisode en cours et hors épisode ; ce qui s'affiche
 
 ### Réponse
 
-**En service le 13.12.2026** (DASHBOARD v6, commit `c21f9cd`). L'alerte ntfy n'a pas changé.
+**En service le 13.12.2026** (DASHBOARD v7, commits `c21f9cd` et `68f4e7b`). L'alerte ntfy n'a pas changé.
 
 Rendu sur les vraies données du 11.12 à 14h (run de 8h03) :
 
 | | Avant | Après |
 |---|---|---|
 | Épisode | « 5 cm » · « Ven 11.12 » | « +5 cm » · « Épisode Mer 09 → Ven 11 : 45 » |
-| Neige | « 80·+27·+33 » | « 82 · 19 · +12 » · « Au sol · dont 24 h · à venir 5 j » |
+| Neige | « 80·+27·+33 » | « 80 · 17 · +12 » · « Au sol · dont 24 h · à venir 5 j » |
 
 - **Écart avec ton exemple (+13)** : le modèle du run de 8h donnait 5,3 cm pour le reste du
   jour, pas 7, et 6,2 cm le dimanche.
@@ -505,6 +505,18 @@ Rendu sur les vraies données du 11.12 à 14h (run de 8h03) :
   rendu et plus seulement à chaque envoi.
 - **Sans mesure ILI2, ou mesure de 48 h et plus** : hauteur du modèle de l'alerte, « — » pour les
   24 h : « 80 · — · +12 » · « Sol modèle · 24 h · à venir 5 j ».
+- **Relecture indépendante, trois défauts corrigés** : l'heure 23h-24h était comptée deux fois
+  (aujourd'hui et demain, défaut présent depuis D-008 dans `resteEcran`) ; la hauteur du modèle
+  était le maximum du jour, donc avec de la neige à venir (c'est maintenant la valeur de l'heure
+  du run) ; une heure absente pouvait donner un faux « +0 ».
+- **Limites connues, non corrigées** :
+  - La mesure ILI2 n'est archivée que quatre fois par jour environ. Elle peut avoir jusqu'à
+    9 h en journée (relevé de 8h30 encore affiché à 17h30), et l'écran ne dit pas l'heure du
+    relevé. La neige tombée depuis ce relevé n'apparaît dans aucun des chiffres.
+  - Après minuit et jusqu'au run de 5h23, « à venir 5 j » ne couvre que 4 jours.
+- **À toi de décider** : la page détail garde « d'ici 5 jours » avec la journée d'aujourd'hui
+  entière (33 cm dans l'exemple du 11.12, contre +12 sur le DASHBOARD). C'est le total de son
+  tableau de 5 jours. Je ne l'ai pas changée : la demande ne parlait que des lignes du DASHBOARD.
 - Champs ajoutés au contrat : `neige.hmod` et `episodes[].deb`. Aucun champ retiré.
 - Corrigé au passage : sans prévisions Carouge, l'écran retardait d'une heure ; et l'âge des
   prévisions était compté avec une heure de moins (deux l'été).

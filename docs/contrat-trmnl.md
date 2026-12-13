@@ -149,7 +149,7 @@ L'écran grise les jours déjà passés au moment du rendu.
 | `jours[].sol` | h entières, ou null | Ensoleillement |
 | `jours[].p` | 0 ou 1 | Jour de poudre : neige de la veille (conversion D-005) ≥ `POUDRE_CM`, soleil ≥ `POUDRE_SOLEIL_H`, rafales < `POUDRE_RAFALES_KMH`, maximum ≤ `POUDRE_TMAX_C` (10 cm, 4 h, 50 km/h, 2 °C par défaut). Libellé inversé |
 | `alt` | m | Altitude du lieu (2022), pour le titre |
-| `hmod` | cm entiers, ou null | Depuis le 2026-12-13 (D-013). Hauteur au sol du modèle, jour du run (`snow_depth_max`, même requête que l'alerte). Repli du DASHBOARD quand `mesure` manque ou a 48 h ou plus |
+| `hmod` | cm entiers, ou null | Depuis le 2026-12-13 (D-013). Hauteur au sol du modèle à l'heure du run (`snow_depth` horaire, même requête que l'alerte ; pas le maximum du jour, qui contient la neige à venir). Repli du DASHBOARD quand `mesure` manque ou a 48 h ou plus |
 | `h` | objet ou null | Heure par heure, 60 heures à partir de l'heure en cours au run neige : `h0` (début de la première heure, epoch UTC s), `cm` (neige convertie D-005, au dixième), `pl` (pluie du modèle `rain` + `showers`, mm au dixième, sur la même eau que la neige : affichée à part, jamais empilée), `t` (°C entiers). Null dans un tableau : heure absente. L'écran masque les heures finies au moment du rendu et en montre 48 |
 | `mesure` | objet ou null | Ajouté par `wind-alert` à chaque envoi (relevés du dépôt). Station ILI2 : `h` (dernier relevé HS, epoch UTC s), `hs` (cm), `d24` (HS − HS 24 h avant, ou null), `ta` (°C au dixième, ou null), `hn` (trois derniers HN_1D publiés, `{ d, cm }`, lecture J+1 : 24 h jusqu'à 7h le jour `d`). Null sans archive HS ou si le dernier relevé a plus de 48 h |
 | `avalanche` | objet ou null | Ajouté par `wind-alert` à chaque envoi (bulletin SLF du moment, région CH-1312 Monthey - Val d'Illiez) : `niveau` (1 à 5, le plus haut de la journée), `sous` (`-`, `+` ou vide ; − < = < +), `nom` (« fort »…), `pb` (deux problèmes au plus, en français, « dès X m » collé au problème concerné), `debut`, `fin` (validité, epoch UTC s). Null : pas de bulletin publié (vert) ou panne / région absente (run rouge, l'envoi part quand même) |
@@ -164,7 +164,8 @@ d'abord (`data/neige.csv`, `modele=long`), on n'affiche pas.
 du rendu.** « Au sol » = `mesure.hs`, « dont 24 h » = `mesure.d24` (0 si négatif : la neige se tasse),
 « à venir 5 j » et « +x cm » de l'épisode = ce qui reste à tomber. Sans relevé ILI2 de moins de
 48 h : `hmod`, libellé « Sol modèle », et « — » pour les 24 h. Le calcul du reste est refait dans le
-markup avec la même règle que `resteEcran`, car l'écran se rafraîchit entre deux envois.
+markup avec la même règle que `resteEcran`, car l'écran se rafraîchit entre deux envois. L'heure
+23h-24h appartient au lendemain, comme dans `jours` (étiquette Open-Meteo = fin de l'heure).
 
 **Plugin Neige Les Collines (395305) : plus lu par aucun markup depuis le 2026-12-13.**
 
