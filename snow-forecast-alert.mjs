@@ -346,9 +346,9 @@ async function main() {
     "&daily=snowfall_sum,precipitation_sum,rain_sum,temperature_2m_mean" +
     // Page détail (snow-detail.mjs), information seulement :
     ",temperature_2m_max,temperature_2m_min,showers_sum,sunshine_duration,wind_gusts_10m_max" +
-    // Hauteur au sol du modèle, repli de l'écran sans relevé ILI2 (D-013) :
-    ",snow_depth_max" +
     "&hourly=precipitation,temperature_2m,freezing_level_height,rain,showers" +
+    // Hauteur au sol du modèle, repli de l'écran sans relevé ILI2 (D-013) :
+    ",snow_depth" +
     "&models=meteoswiss_icon_seamless" +
     `&timezone=${encodeURIComponent(TZ)}` +
     "&forecast_days=5" +  // ICON-CH2 plafonne à 120 h
@@ -494,7 +494,7 @@ async function main() {
   // touche pas l'alerte : bloc vide, avertissement. Bulletin d'avalanches et relevés ILI2 :
   // ajoutés par wind-alert à chaque envoi vers TRMNL (ils vieillissent plus vite).
   ecran.alt = ALT;
-  ecran.hmod = hauteurModele(data, jour);
+  ecran.hmod = hauteurModele(data, Date.now());
   try {
     ecran.jours = detailJours(data, dates, neige, ecran.jours, POUDRE_REGL);
     ecran.h = heuresDetail(data, Date.now(), neigeHoraire, regl.bornes);

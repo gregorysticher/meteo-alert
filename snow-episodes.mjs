@@ -271,13 +271,15 @@ export function resteEcran(n, maintenantMs, { minAffichage = n?.min ?? 5, minJou
     // h couvre la fin de la journée si sa dernière heure finit demain (minuit pile compris).
     const fin = local(new Date((h.h0 + h.cm.length * 3600) * 1000)).jour > auj;
     h.cm.forEach((cm, i) => {
-      const debut = (h.h0 + i * 3600) * 1000;
-      if (local(new Date(debut)).jour !== auj) return;
-      if (debut + 3600e3 <= maintenantMs) return;
+      // Jour de l'étiquette Open-Meteo (fin de l'heure), comme neigeJournaliere : l'heure
+      // 23h-24h est déjà dans le cumul de demain, la compter ici la doublerait.
+      const finH = (h.h0 + (i + 1) * 3600) * 1000;
+      if (local(new Date(finH)).jour !== auj || finH <= maintenantMs) return;
       if (typeof cm !== 'number' || !Number.isFinite(cm)) trou = true;
       else s += cm;
     });
-    if (fin && !trou) resteAuj = s;
+    if (trou) resteAuj = Math.max(resteAuj, s);   // jour sans valeur = 0 dans jours
+    else if (fin) resteAuj = s;
   }
   const resteJour = (d) => (d === auj ? resteAuj : d > auj ? parJour.get(d) ?? 0 : 0);
   const episodes = [];

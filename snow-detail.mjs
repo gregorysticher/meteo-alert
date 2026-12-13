@@ -65,12 +65,15 @@ export function detailJours(data, dates, neige, jours, poudre = POUDRE) {
   });
 }
 
-// Hauteur au sol du modèle pour `jour`, en cm, ou null (D-013). Repli de l'écran quand la
-// station ILI2 n'a pas de relevé de moins de 48 h. Open-Meteo la donne en mètres ; une autre
-// unité vaut null, jamais un chiffre faux.
-export function hauteurModele(data, jour) {
-  if (data?.daily_units?.snow_depth_max !== 'm') return null;
-  const v = data.daily?.snow_depth_max?.[(data.daily?.time ?? []).indexOf(jour)];
+// Hauteur au sol du modèle à l'heure du run, en cm, ou null (D-013). Repli de l'écran quand
+// la station ILI2 n'a pas de relevé de moins de 48 h. Valeur horaire, pas `snow_depth_max` :
+// le maximum du jour contient la neige encore à tomber. Open-Meteo la donne en mètres ; une
+// autre unité vaut null, jamais un chiffre faux.
+export function hauteurModele(data, maintenantMs) {
+  const decal = data?.utc_offset_seconds;
+  if (data?.hourly_units?.snow_depth !== 'm' || !nb(decal)) return null;
+  const i = (data.hourly?.time ?? []).findLastIndex((t) => Date.parse(`${t}:00Z`) - decal * 1000 <= maintenantMs);
+  const v = data.hourly?.snow_depth?.[i];
   return nb(v) && v >= 0 ? Math.round(v * 100) : null;
 }
 

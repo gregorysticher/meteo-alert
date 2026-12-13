@@ -494,9 +494,10 @@ test('reste : épisode commencé presque fini -> l\'écran passe au suivant (23.
 });
 
 test('reste : épisode commencé, encore de la neige -> reste et plage restante, total gardé', () => {
-  // 3 cm par heure restante du 23 (16h-24h), à 18h17 : 18h → 24h = 6 heures = 18 cm.
+  // 3 cm par heure restante du 23, à 18h17 : 18h → 23h = 5 heures = 15 cm. L'heure 23h-24h
+  // porte l'étiquette 00:00 du 24 : elle est dans le cumul du 24 (neigeJournaliere).
   const r = resteEcran(fichier(heures(3)), a('2026-11-23T18:17:00+01:00'));
-  assert.deepEqual(r.episode, { cm: 18, de: '2026-11-23', a: '2026-11-23', ok: true, deb: '2026-11-21', total: 182, cours: true });
+  assert.deepEqual(r.episode, { cm: 15, de: '2026-11-23', a: '2026-11-23', ok: true, deb: '2026-11-21', total: 182, cours: true });
   // Le matin, avant le run : les heures de h ne couvrent pas le début du jour -> jour entier.
   const matin = resteEcran({ ...fichier(heures(3)), h: { h0: Date.parse('2026-11-23T15:00:00Z') / 1000, cm: [3] } },
     a('2026-11-23T18:17:00+01:00'));
@@ -529,6 +530,22 @@ test('reste : heure inconnue dans h -> journée entière (jamais moins que la pr
   const r = resteEcran(fichier(h), a('2026-11-23T18:17:00+01:00'));
   assert.equal(r.episode.cm, 32);
   assert.equal(r.episode.cours, true);
+});
+
+test('reste : neige de nuit comptée une seule fois, reste = total avant le début (D-013)', () => {
+  // 3 cm/h de 20h à 7h le lendemain (11 h, 33 cm) : étiquettes 21:00 → 23:00 le 23 (9 cm),
+  // 00:00 → 07:00 le 24 (24 cm).
+  const n = { min: 5, jours: [{ d: '2026-11-23', cm: 9 }, { d: '2026-11-24', cm: 24 }],
+    h: { h0: Date.parse('2026-11-23T17:00:00Z') / 1000, cm: Array.from({ length: 60 }, (_, i) => (i >= 2 && i < 13 ? 3 : 0)) },
+    episodes: [{ cm: 33, de: '2026-11-23', a: '2026-11-24', ok: true }] };
+  assert.equal(resteEcran(n, a('2026-11-23T18:30:00+01:00')).episode.cm, 33);
+});
+
+test('reste : heure inconnue et jour sans valeur (0) -> les heures connues comptent', () => {
+  const h = heures(3);
+  h.cm[6] = null;
+  const n = { ...fichier(h), jours: [{ d: '2026-11-23', cm: 0 }] };
+  assert.equal(resteEcran(n, a('2026-11-23T18:17:00+01:00')).episode.cm, 12);
 });
 
 test('reste : h qui finit à minuit pile couvre la journée', () => {

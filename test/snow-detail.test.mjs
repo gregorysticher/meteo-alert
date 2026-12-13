@@ -169,12 +169,15 @@ test('heures : depuis l\'heure en cours, h0 = début de la première heure (éti
   assert.equal(trou.pl[0], null);
 });
 
-test('hauteur modèle (D-013) : jour demandé, en cm ; absente, autre unité ou négative -> null', () => {
-  const data = { daily_units: { snow_depth_max: 'm' }, daily: { time: ['2026-12-13', '2026-12-14'], snow_depth_max: [0.95, 1.014] } };
-  assert.equal(hauteurModele(data, '2026-12-13'), 95);
-  assert.equal(hauteurModele(data, '2026-12-14'), 101);
-  assert.equal(hauteurModele(data, '2026-12-20'), null);
-  assert.equal(hauteurModele({ ...data, daily_units: { snow_depth_max: 'ft' } }, '2026-12-13'), null);
-  assert.equal(hauteurModele({ daily_units: { snow_depth_max: 'm' }, daily: { time: ['2026-12-13'], snow_depth_max: [null] } }, '2026-12-13'), null);
-  assert.equal(hauteurModele({}, '2026-12-13'), null);
+test('hauteur modèle (D-013) : heure du run, en cm ; absente, autre unité ou négative -> null', () => {
+  const t = (iso) => Date.parse(iso);
+  const data = { utc_offset_seconds: 3600, hourly_units: { snow_depth: 'm' },
+    hourly: { time: ['2026-12-13T08:00', '2026-12-13T09:00', '2026-12-13T10:00'], snow_depth: [0.5, 0.514, 0.7] } };
+  // 9h59 locales : valeur de 9h, pas celle de 10h (neige encore à tomber).
+  assert.equal(hauteurModele(data, t('2026-12-13T08:59:00Z')), 51);
+  assert.equal(hauteurModele(data, t('2026-12-13T09:00:00Z')), 70);
+  assert.equal(hauteurModele(data, t('2026-12-13T06:00:00Z')), null, 'avant la série');
+  assert.equal(hauteurModele({ ...data, hourly_units: { snow_depth: 'ft' } }, t('2026-12-13T09:00:00Z')), null);
+  assert.equal(hauteurModele({ ...data, hourly: { ...data.hourly, snow_depth: [null, null, null] } }, t('2026-12-13T09:00:00Z')), null);
+  assert.equal(hauteurModele({}, t('2026-12-13T09:00:00Z')), null);
 });
