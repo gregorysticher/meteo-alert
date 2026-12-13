@@ -27,8 +27,6 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
       prouver : un soir, milieu deux fois vers 21h45, puis regarder l'écran après 22h05.
 - [ ] **Notifications Homey du 13.12 vers 17h35** : confirmer que tu as reçu les deux (« [TEST] plus de
       prévisions météo depuis 6 h », puis « prévisions météo revenues »). Sinon, me le dire.
-- [ ] **Plugin TRMNL « Neige Les Collines » (395305)** : plus utilisé depuis le 2026-12-13, mais il
-      interroge toujours Open-Meteo et peut envoyer des e-mails d'erreur. Me dire « supprime-le ».
 - [ ] **Second écran vide** : le signaler avec l'heure s'il revient (non
       reproduit le 2026-11-07). Spec B2.
 
@@ -75,7 +73,8 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 - [x] 2026-12-13 — D-014 en service : prévisions Carouge lues par Homey (flow « Météo Carouge →
       TRMNL », toutes les 30 min) et poussées au plugin 394232 en webhook, après le refus 429
-      d'Open-Meteo du 11.12. Notification Homey après 6 h d'échecs, testée.
+      d'Open-Meteo du 11.12. Notification Homey après 6 h d'échecs, testée. Plugin « Neige Les
+      Collines » (395305) supprimé.
 - [x] 2026-12-13 — D-013 en service (DASHBOARD v8) : « au sol » et « 24 h » mesurés à ILI2, « à venir
       5 j » et reste de l'épisode comptés depuis l'heure du rendu. Champs `hmod` et `deb`. Revue indépendante, 423 tests.
 - [x] 2026-12-10 — D-012 en service : le badge PLUIE NUIT (« envie d'ouvrir ») lit d'abord la

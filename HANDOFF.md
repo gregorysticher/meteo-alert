@@ -86,11 +86,11 @@ Seul **DASHBOARD** est affiché ; il fusionne (Plugin Merge) les autres.
 | DASHBOARD | 392375 | Plugin Merge | — | Écran affiché |
 | Netatmo Data 2 | 396948 | Polling OAuth | `D` | Intérieur / extérieur |
 | Météo Carouge | 394232 | Webhook (alimenté par Homey, flow « Météo Carouge → TRMNL », toutes les 30 min ; D-014) | `M` | Prévisions, 7 jours, pluie, UV, phénomènes, rafales (VENT FORT) |
-| Neige Les Collines | 395305 | Polling Open-Meteo (16 j) | — | Plus lu depuis le 2026-12-13 (D-013) ; suppression à confirmer par Greg |
 | Détail vent et neige (ex-Vent Wingfoil, renommé le 2026-11-11) | 471074 | Webhook (alimenté par `wind-alert`) | `W` | Données du DASHBOARD ; son propre markup est la page détail vent et neige |
 | Maison (D-011, 2026-12-09) | 564658 | Webhook (alimenté par Homey, flow avancé « Température moyenne maison → TRMNL », toutes les 15 min) | `H` | Moyenne des vannes hors salles de bain, valeur principale INTÉRIEUR. Sans markup, masqué dans la playlist |
 
 Wind Forecast (392131), recette obsolète, a été désinstallé le 2026-11-08.
+Neige Les Collines (395305), remplacé par `W.neige` (D-013), a été supprimé le 2026-12-13.
 
 E-mails de santé TRMNL activés sur les 5 plugins actifs (07/11/2026).
 

@@ -167,7 +167,7 @@ du rendu.** « Au sol » = `mesure.hs`, « dont 24 h » = `mesure.d24` (0 si né
 markup avec la même règle que `resteEcran`, car l'écran se rafraîchit entre deux envois. L'heure
 23h-24h appartient au lendemain, comme dans `jours` (étiquette Open-Meteo = fin de l'heure).
 
-**Plugin Neige Les Collines (395305) : plus lu par aucun markup depuis le 2026-12-13.**
+**Plugin Neige Les Collines (395305) : supprimé de TRMNL le 2026-12-13 (accord de Greg).**
 
 ## Plugin « Météo Carouge » (394232, D-014) : hors `meteo-alert`
 

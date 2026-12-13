@@ -572,8 +572,8 @@ du watchdog sur un plugin arrêté.
    webhook. 48 appels par jour, sur le quota de la maison (10 000 par jour).
    Une réponse sans prévisions n'est jamais envoyée : l'écran garde les dernières.
    Écartés : le Worker Cloudflare et les runners GitHub, dont les adresses sont partagées.
-   **Neige Les Collines (395305)** n'est plus lu par aucun écran (D-013). Sa suppression
-   attend l'accord de Greg.
+   **Neige Les Collines (395305)** n'est plus lu par aucun écran (D-013). Supprimé
+   de TRMNL le 13.12.2026, avec l'accord de Greg.
 3. **Surveillance.** Homey notifie Greg après 12 échecs de suite (6 h), puis une fois au retour.
    Testé en réel le 13.12 : requête invalide → échec compté, rien envoyé à l'écran,
    notification [TEST], puis remise à zéro au retour. La réception sur le téléphone reste à
