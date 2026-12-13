@@ -354,11 +354,11 @@ test('contrat (D-008) : episode commence -> reste a tomber a l\'envoi, total gar
     episode: { cm: 60, de: '2026-11-06', a: '2026-11-09', ok: true } };
   const fichiers = { 'data/neige-ecran.json': JSON.stringify(ecran) };
   const n = lancer({ now: '2026-11-08T10:00:00Z' }, { ...HOOK, fichiers }).payload.neige;
-  assert.deepEqual(n.episode, { cm: 22, de: '2026-11-08', a: '2026-11-09', ok: true, total: 60, cours: true });
-  assert.deepEqual(n.episodes[1], { cm: 9, de: '2026-11-11', a: '2026-11-11', ok: false, total: 9, cours: false });
+  assert.deepEqual(n.episode, { cm: 22, de: '2026-11-08', a: '2026-11-09', ok: true, deb: '2026-11-06', total: 60, cours: true });
+  assert.deepEqual(n.episodes[1], { cm: 9, de: '2026-11-11', a: '2026-11-11', ok: false, deb: '2026-11-11', total: 9, cours: false });
   // Le 09 au soir sans h : jour entier (20 cm) ; le 10, l'episode est fini -> le suivant.
   const fin = lancer({ now: '2026-11-10T10:00:00Z' }, { ...HOOK, fichiers }).payload.neige;
-  assert.deepEqual(fin.episode, { cm: 9, de: '2026-11-11', a: '2026-11-11', ok: false, total: 9, cours: false });
+  assert.deepEqual(fin.episode, { cm: 9, de: '2026-11-11', a: '2026-11-11', ok: false, deb: '2026-11-11', total: 9, cours: false });
 });
 
 test('contrat : reco sous le seuil -> glyphe ○, ok faux', () => {

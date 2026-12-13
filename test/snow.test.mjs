@@ -612,6 +612,7 @@ test('annoncée : écran enrichi (jours détaillés, altitude), sans bulletin ni
   const r = lancer('snow-forecast-alert.mjs', m, REEL);
   assert.equal(r.code, 0, r.out);
   assert.equal(r.ecran.alt, 2022);
+  assert.equal(r.ecran.hmod, null, 'sans snow_depth_max : null, jamais 0');
   assert.ok(['tn', 'tx', 'pl', 'iso', 'raf', 'sol', 'p'].every((k) => k in r.ecran.jours[0]), JSON.stringify(r.ecran.jours[0]));
   assert.equal(r.ecran.h.cm.length > 0, true);
   assert.equal('avalanche' in r.ecran, false);

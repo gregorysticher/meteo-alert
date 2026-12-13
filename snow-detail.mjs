@@ -65,6 +65,15 @@ export function detailJours(data, dates, neige, jours, poudre = POUDRE) {
   });
 }
 
+// Hauteur au sol du modèle pour `jour`, en cm, ou null (D-013). Repli de l'écran quand la
+// station ILI2 n'a pas de relevé de moins de 48 h. Open-Meteo la donne en mètres ; une autre
+// unité vaut null, jamais un chiffre faux.
+export function hauteurModele(data, jour) {
+  if (data?.daily_units?.snow_depth_max !== 'm') return null;
+  const v = data.daily?.snow_depth_max?.[(data.daily?.time ?? []).indexOf(jour)];
+  return nb(v) && v >= 0 ? Math.round(v * 100) : null;
+}
+
 // ---- heure par heure ---------------------------------------------------------------
 
 // HEURES_DETAIL heures à partir de l'heure en cours au moment du run. L'écran masque

@@ -255,7 +255,9 @@ export function ecranNeige(eps, dates, neige, decisions, opts) {
 // change d'épisode), sur le contenu de data/neige-ecran.json, qui garde les cumuls. n =
 // cet objet ; maintenantMs = heure de l'envoi. Champs ajoutés à chaque épisode (rien de
 // retiré) : `total` (cumul complet de l'épisode, celui de l'alerte) et `cours` (vrai si
-// commencé : `cm` et `de` sont alors ce qui reste).
+// commencé : `cm` et `de` sont alors ce qui reste). D-013 (13.12.2026) : `deb`, premier jour
+// de l'épisode entier, pour le libellé « Épisode Mer 09 → Ven 11 : 45 » ; l'écran refait le
+// même calcul de reste à l'heure du rendu, entre deux envois.
 // Aujourd'hui : heures restantes de `h` (60 heures depuis le run neige) si elles couvrent
 // la fin de la journée, sinon la journée entière de `jours` (jamais moins que la prévision).
 export function resteEcran(n, maintenantMs, { minAffichage = n?.min ?? 5, minJour = 1, local = localGeneve } = {}) {
@@ -281,7 +283,7 @@ export function resteEcran(n, maintenantMs, { minAffichage = n?.min ?? 5, minJou
   const episodes = [];
   for (const e of n.episodes) {
     if (e.de > auj) {
-      episodes.push({ ...e, total: e.cm, cours: false });
+      episodes.push({ ...e, deb: e.de, total: e.cm, cours: false });
       continue;
     }
     if (e.a < auj) continue;                    // fini : l'écran l'écartait déjà
@@ -290,7 +292,7 @@ export function resteEcran(n, maintenantMs, { minAffichage = n?.min ?? 5, minJou
     const reste = jours.reduce((a, d) => a + resteJour(d), 0);
     if (reste < minAffichage) continue;
     const de = jours.find((d) => resteJour(d) >= minJour) ?? auj;
-    episodes.push({ ...e, cm: Math.round(reste), de, total: e.cm, cours: true });
+    episodes.push({ ...e, cm: Math.round(reste), de, deb: e.de, total: e.cm, cours: true });
   }
   return { ...n, episodes, episode: episodes[0] ?? null };
 }

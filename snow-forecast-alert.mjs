@@ -48,7 +48,7 @@ import { notifier, sortieSiEchecs, echecs as echecsNtfy } from "./notify.mjs";
 import { fetchEssai } from "./reseau.mjs";
 import { initSources, informatif, sourceOk, bilanSources } from "./gravite.mjs";
 import { journaliserPrevision } from "./snow-qa.mjs";
-import { detailJours, heuresDetail, POUDRE } from "./snow-detail.mjs";
+import { detailJours, heuresDetail, hauteurModele, POUDRE } from "./snow-detail.mjs";
 import { episodes as decouper, decider, ecranNeige } from "./snow-episodes.mjs";
 import { journaliserEnvoi } from "./snow-verdict.mjs";
 import { neigeJournaliere, neigeHoraire, TEMP_NEIGE_C, TEMP_PLUIE_C } from "./snow-conversion.mjs";
@@ -346,6 +346,8 @@ async function main() {
     "&daily=snowfall_sum,precipitation_sum,rain_sum,temperature_2m_mean" +
     // Page détail (snow-detail.mjs), information seulement :
     ",temperature_2m_max,temperature_2m_min,showers_sum,sunshine_duration,wind_gusts_10m_max" +
+    // Hauteur au sol du modèle, repli de l'écran sans relevé ILI2 (D-013) :
+    ",snow_depth_max" +
     "&hourly=precipitation,temperature_2m,freezing_level_height,rain,showers" +
     "&models=meteoswiss_icon_seamless" +
     `&timezone=${encodeURIComponent(TZ)}` +
@@ -492,6 +494,7 @@ async function main() {
   // touche pas l'alerte : bloc vide, avertissement. Bulletin d'avalanches et relevés ILI2 :
   // ajoutés par wind-alert à chaque envoi vers TRMNL (ils vieillissent plus vite).
   ecran.alt = ALT;
+  ecran.hmod = hauteurModele(data, jour);
   try {
     ecran.jours = detailJours(data, dates, neige, ecran.jours, POUDRE_REGL);
     ecran.h = heuresDetail(data, Date.now(), neigeHoraire, regl.bornes);

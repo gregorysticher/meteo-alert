@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { detailJours, mesureStation, avalanche, POUDRE } from '../snow-detail.mjs';
+import { detailJours, hauteurModele, mesureStation, avalanche, POUDRE } from '../snow-detail.mjs';
 
 // ---- jours ---------------------------------------------------------------------
 
@@ -167,4 +167,14 @@ test('heures : depuis l\'heure en cours, h0 = début de la première heure (éti
     Date.parse('2026-11-21T12:42:00Z'), neigeHoraire);
   assert.equal(trou.cm[0], null);
   assert.equal(trou.pl[0], null);
+});
+
+test('hauteur modèle (D-013) : jour demandé, en cm ; absente, autre unité ou négative -> null', () => {
+  const data = { daily_units: { snow_depth_max: 'm' }, daily: { time: ['2026-12-13', '2026-12-14'], snow_depth_max: [0.95, 1.014] } };
+  assert.equal(hauteurModele(data, '2026-12-13'), 95);
+  assert.equal(hauteurModele(data, '2026-12-14'), 101);
+  assert.equal(hauteurModele(data, '2026-12-20'), null);
+  assert.equal(hauteurModele({ ...data, daily_units: { snow_depth_max: 'ft' } }, '2026-12-13'), null);
+  assert.equal(hauteurModele({ daily_units: { snow_depth_max: 'm' }, daily: { time: ['2026-12-13'], snow_depth_max: [null] } }, '2026-12-13'), null);
+  assert.equal(hauteurModele({}, '2026-12-13'), null);
 });

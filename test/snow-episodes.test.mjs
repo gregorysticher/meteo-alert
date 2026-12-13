@@ -488,7 +488,7 @@ const a = (iso) => Date.parse(iso);
 
 test('reste : épisode commencé presque fini -> l\'écran passe au suivant (23.11 au soir)', () => {
   const r = resteEcran(fichier(heures(0.1)), a('2026-11-23T18:17:00+01:00'));
-  assert.deepEqual(r.episode, { cm: 28, de: '2026-11-25', a: '2026-11-26', ok: true, total: 28, cours: false });
+  assert.deepEqual(r.episode, { cm: 28, de: '2026-11-25', a: '2026-11-26', ok: true, deb: '2026-11-25', total: 28, cours: false });
   assert.equal(r.episodes.length, 1);
   assert.equal(r.jours.length, 4, 'le reste du fichier ne bouge pas');
 });
@@ -496,7 +496,7 @@ test('reste : épisode commencé presque fini -> l\'écran passe au suivant (23.
 test('reste : épisode commencé, encore de la neige -> reste et plage restante, total gardé', () => {
   // 3 cm par heure restante du 23 (16h-24h), à 18h17 : 18h → 24h = 6 heures = 18 cm.
   const r = resteEcran(fichier(heures(3)), a('2026-11-23T18:17:00+01:00'));
-  assert.deepEqual(r.episode, { cm: 18, de: '2026-11-23', a: '2026-11-23', ok: true, total: 182, cours: true });
+  assert.deepEqual(r.episode, { cm: 18, de: '2026-11-23', a: '2026-11-23', ok: true, deb: '2026-11-21', total: 182, cours: true });
   // Le matin, avant le run : les heures de h ne couvrent pas le début du jour -> jour entier.
   const matin = resteEcran({ ...fichier(heures(3)), h: { h0: Date.parse('2026-11-23T15:00:00Z') / 1000, cm: [3] } },
     a('2026-11-23T18:17:00+01:00'));
@@ -508,8 +508,8 @@ test('reste : plage restante = premier jour avec de la neige ; avant le début, 
     episodes: [{ cm: 40, de: '2026-11-21', a: '2026-11-25', ok: true }, { cm: 9, de: '2026-11-28', a: '2026-11-28', ok: false }] };
   const r = resteEcran(n, a('2026-11-23T12:00:00+01:00'));
   assert.deepEqual(r.episodes, [
-    { cm: 18, de: '2026-11-24', a: '2026-11-25', ok: true, total: 40, cours: true },
-    { cm: 9, de: '2026-11-28', a: '2026-11-28', ok: false, total: 9, cours: false },
+    { cm: 18, de: '2026-11-24', a: '2026-11-25', ok: true, deb: '2026-11-21', total: 40, cours: true },
+    { cm: 9, de: '2026-11-28', a: '2026-11-28', ok: false, deb: '2026-11-28', total: 9, cours: false },
   ]);
   // Le dernier jour fini : l'épisode sort, le suivant reste tel quel.
   assert.deepEqual(resteEcran(n, a('2026-11-26T08:00:00+01:00')).episodes.map((e) => e.cm), [9]);
