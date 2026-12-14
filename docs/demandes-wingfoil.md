@@ -583,3 +583,30 @@ du watchdog sur un plugin arrêté.
    surveillé. Les autres reçoivent leurs données par webhook.
    Reste non couvert : Homey arrêté. L'écran affiche alors PÉRIMÉ après 6 h, sans notification.
 
+
+---
+
+## D-015 — Un seul écran sur le TRMNL
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — lundi 14.12.2026, 7h45
+**Décidé par :** Greg, 14.12.2026 (« garder un seul écran, ça évitera qu'il change régulièrement, et c'est moins utile maintenant »)
+
+### Déjà fait (session chat, dans le Chrome de Greg, 14.12 à 7h42)
+
+- Playlist TRMNL : « Détail vent et neige » (471074) passé en **masqué** (« Hide this item »),
+  pas retiré. Seul le **DASHBOARD** (392375) reste affiché, en répétition.
+- Le plugin 471074 n'est ni supprimé ni modifié : le DASHBOARD continue d'en lire les
+  données (`W`) par Plugin Merge, et meteo-alert continue d'y pousser son webhook.
+
+### Ce qu'on te demande
+
+1. Mettre à jour la doc qui décrit la playlist (`docs/contrat-trmnl.md` : « dans la playlist de
+   7h à 22h et en Guest Mode » ; `HANDOFF.md`) : 471074 = source de données seulement.
+2. **Ne retirer aucun champ du payload** (contrat public). Si des champs ne servaient qu'à
+   l'écran détail (par exemple `jours[].tn/tx/pl/iso/raf/sol`, `h`), dis-le : on décidera s'ils
+   restent (utiles pour la page ski, session « LOISIRS · Ski ») ou non.
+3. Vérifier que rien d'autre ne dépendait de la rotation (watchdog, `trmnl-watch`, Guest Mode).
+
+### Réponse
+
