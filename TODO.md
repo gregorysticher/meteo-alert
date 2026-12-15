@@ -1,6 +1,6 @@
 # TODO — Weather station (meteo-alert + TRMNL)
 
-Dernière mise à jour : 2026-12-13
+Dernière mise à jour : 2026-12-15
 Session : Weather Station — https://claude.ai/code/session_01V44DmrGmT76TSq2yZ4XBUY — PC claude://claude.ai/epitaxy/local_0979867e-6d1b-45c0-973d-5fd7476274f3
 Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
@@ -18,13 +18,9 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
       alerte de la saison 2027 (dès le 2027-04-15).
 - [ ] **Foil 1600 cm²** : si tu le prends, me le dire — `seuil_kn` passe à 9,5.
       Échéance : avant le 2027-04-15.
-- [ ] **Page détail** : de nouveau par le bouton du milieu (deux fois), visible de 7h à
-      22h seulement ; contenu enrichi le 2026-11-21 (neige : mesures, avalanches, 5 jours,
-      48 h, POUDRE ; vent l'été : plan de la semaine). Me dire ce qui manque ou gêne, et si
-      l'écran quitte encore le DASHBOARD sans appui (avec l'heure). Retour au DASHBOARD
-      à 22h : probable, pas encore prouvé. TRMNL force un rafraîchissement à chaque bord de
-      l'horaire (7h00 et 22h01, hors du rythme de 15 min, vu les 21 et 23.11). Pour le
-      prouver : un soir, milieu deux fois vers 21h45, puis regarder l'écran après 22h05.
+- [ ] **Essayer Guest Mode une fois** : milieu, *Special… › Guest Mode*. La page « Détail vent
+      et neige » doit s'afficher, puis le DASHBOARD revenir seul après 30 min. C'est le seul accès à
+      cette page depuis qu'elle est masquée (14.12). Me dire si ça marche.
 - [ ] **Second écran vide** : le signaler avec l'heure s'il revient (non
       reproduit le 2026-11-07). Spec B2.
 
@@ -36,8 +32,8 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 - [x] D-008 : premières lignes `msl` / `msl7` / `icon7` (run de 16h23 le 2026-11-24) et
       premier tableau « ICON contre MeteoSuisse » (17h47) vérifiés, bons.
-- [ ] D-008 : bilan de l'épisode 25-26.11 vers le 2026-11-28 avec la comparaison des deux
-      sources (à refaire à chaque épisode ; recalage après 4 à 6). Échéance : 2026-11-28.
+- [ ] D-008 : bilan ICON contre MeteoSuisse à chaque épisode ; 2 faits sur 4 à 6 (25-26.11 et
+      9-12.12, dans `docs/demandes-wingfoil.md`). Recalage ensuite.
 - [ ] D-009 : au prochain refus d'Open-Meteo, vérifier en vrai que le run d'origine finit
       vert avec « Open-Meteo refusé, relance à HHhMM », et que la relance rend le verdict.
       D-010 au même moment : `data/relance-neige.json` écrit par le run d'origine, effacé
@@ -59,8 +55,6 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ### Dette technique
 
-- [ ] `trmnl-watch` (coupé le 2026-11-09) : une vérification en échec reste verte, aucune
-      mémoire entre deux runs, actions en v4. À traiter seulement si on le relance.
 - [ ] Taille du dépôt, à remesurer le 2027-05-01 : 18 Mo compressés (git) et 29 Mo sur
       GitHub le 2026-11-13 ; `data/forecasts/` grossit d'environ 17 Mo bruts par mois
       depuis AROME. Compresser ou élaguer les vieux mois si le dépôt dépasse ~500 Mo.
@@ -69,6 +63,12 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ## Fait récemment
 
+- [x] 2026-12-15 — D-015 : DASHBOARD seul à l'écran, docs à jour, champs lus par la page détail seule
+      listés dans le contrat. Aucun champ retiré.
+- [x] 2026-12-15 — D-016 : `trmnl-watch` relancé (lundi) pour les commandes de menu du TRMNL X (PR 923,
+      prévue en 1.8.23). Mémoire entre les runs, échec visible, notification de test envoyée.
+- [x] 2026-12-15 — Bilan des épisodes neige du 25-26.11 et du 9-12.12. Run neige fraîche rouge de 17h47 :
+      API du SLF injoignable (deux essais) ; relancé à 22h05, vert.
 - [x] 2026-12-13 — D-014 en service : prévisions Carouge lues par Homey (flow « Météo Carouge →
       TRMNL », toutes les 30 min) et poussées au plugin 394232 en webhook, après le refus 429
       d'Open-Meteo du 11.12. Notification Homey après 6 h d'échecs, testée. Plugin « Neige Les

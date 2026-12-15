@@ -588,7 +588,7 @@ du watchdog sur un plugin arrêté.
 
 ## D-015 — Un seul écran sur le TRMNL
 
-**Statut :** OUVERTE
+**Statut :** FAITE (15.12.2026)
 **De :** WINGFOIL/METEO-ALERT — lundi 14.12.2026, 7h45
 **Décidé par :** Greg, 14.12.2026 (« garder un seul écran, ça évitera qu'il change régulièrement, et c'est moins utile maintenant »)
 
@@ -610,12 +610,28 @@ du watchdog sur un plugin arrêté.
 
 ### Réponse
 
+1. **Docs à jour** : `docs/contrat-trmnl.md`, `HANDOFF.md`, spec. Le DASHBOARD est le seul écran,
+   471074 est une source de données. Playlist relue dans TRMNL le 15.12 : DASHBOARD en
+   répétition, les quatre autres masqués.
+2. **Aucun champ retiré.** Seule la page détail lit ces champs (vérifié dans les deux markups) :
+   - neige : `jours[].tn`, `tx`, `pl`, `iso`, `raf`, `sol`, `p` (poudre) ; `h.pl`, `h.t` ; `alt` ;
+     `avalanche` ; `mesure.ta`, `mesure.hn` ;
+   - vent : `spots`, `profil`, `plan`, `reco.raf`.
+
+   **`h` n'est pas dans cette liste en entier** : le DASHBOARD lit `h.h0` et `h.cm` depuis D-013.
+   Ma recommandation : tout garder. La page reste accessible par Guest Mode, et la page ski peut s'en
+   servir.
+3. **Rien d'autre ne dépendait de la rotation.** `trmnl-watchdog` ne suit que Netatmo, `trmnl-watch`
+   que le firmware, `wind-alert` pousse sans regarder la playlist. Masqué, 471074 est toujours rendu
+   par TRMNL toutes les 15 min environ (*Timeline* du 15.12). Guest Mode est toujours réglé sur
+   « Détail vent et neige », 30 min ; je n'ai pas vu son affichage sur l'appareil depuis le
+   masquage, Greg l'essaiera (TODO).
 
 ---
 
 ## D-016 — trmnl-watch : surveiller les commandes de menu sur le TRMNL X
 
-**Statut :** OUVERTE
+**Statut :** FAITE (15.12.2026)
 **De :** WINGFOIL/METEO-ALERT — mardi 15.12.2026, 22h05
 **Décidé par :** Greg, 15.12.2026
 
@@ -641,3 +657,56 @@ for 30m ».
 
 ### Réponse
 
+1. **Veille en service** dans `trmnl-watch`, chaque lundi. Une notification par étape, une seule
+   fois : PR 923 fusionnée (ou fermée sans fusion), première version stable qui contient la fusion,
+   page d'aide qui en parle. Si une vérification échoue, le run est rouge. Le 15.12 : PR ouverte, prévue
+   pour la version 1.8.23 ; rien dans la page d'aide. Notification de test envoyée (run vert).
+   Les anciens signaux (arrivée des *special functions*) sont retirés, c'est fait depuis la 1.8.18.
+2. **Sans Home Assistant : pas utile pour l'instant, Guest Mode couvre le besoin.**
+   - Dans le code de la PR, l'appareil envoie un simple POST à une adresse libre : Home Assistant n'est
+     pas obligatoire. Mais seules les adresses `http://` sont acceptées. Le webhook de Homey est
+     donné en `https://`, et le même chemin en `http://` répond 404. Il faudrait un relais à
+     la maison.
+   - Même avec un relais, la commande n'affiche rien : l'image en place reste, la playlist n'avance
+     pas. Le détail n'arriverait qu'au rafraîchissement suivant, jusqu'à 15 min plus tard.
+   - Guest Mode affiche la page détail depuis le même menu, puis revient au DASHBOARD après 30 min.
+   - À revoir si `https://` est accepté : quelqu'un l'a demandé sur la PR le 15.12. La notification
+     de sortie dira si c'est le cas. L'intérêt serait alors de lancer un flow Homey (lumières,
+     chauffage) depuis l'écran, pas d'afficher une page.
+
+---
+
+## Bilan neige — épisodes du 25 au 26.11 et du 9 au 12.12 (suite de D-008)
+
+**Statut :** INFORMATION — Weather Station, 15.12.2026. Rien à décider maintenant.
+
+Mesuré à ILI2, lecture J+1. Tolérance du verdict : 30 % du chiffre annoncé.
+
+| envoyé (heure suisse) | type | plage | annoncé | mesuré | verdict |
+|---|---|---|---|---|---|
+| Di 22.11 9h03 | nouvelle | 25 → 26.11 | 29 | 18,5 | `SURESTIME` |
+| Ma 24.11 8h03 | baisse | 25 → 26.11 | 18 | 18,5 | `OK` |
+| Me 25.11 8h03 | baisse | 25 → 26.11 | 8 | 18,5 | `SOUSESTIME` |
+| Je 26.11 8h03 | hausse | 25 → 26.11 | 14 | 18,5 | `SOUSESTIME` |
+| Di 06.12 9h03 | nouvelle | 9 → 10.12 | 32 | 24,5 | `OK` |
+| Ma 08.12 8h03 | hausse | 9 → 12.12 | 46,5 | 34 | `OK` |
+
+**ICON contre MeteoSuisse Planachaux**, fenêtres 7h → 7h, prévu la veille (J-1), en cm :
+
+| épisode | ICON | MeteoSuisse | mesuré ILI2 | GRA2 / FNH2 / CHA3 |
+|---|---|---|---|---|
+| 25 → 26.11 | 11,1 | 2,4 | 18,5 | 14,5 / 24,8 / 14,5 |
+| 9 → 12.12 | 57,8 | 21,9 | 34,0 | 23,3 / 35,9 / 44,8 |
+| total | 68,9 (+31 %) | 24,3 (−54 %) | 52,5 | |
+
+- **MeteoSuisse sous-estime les deux fois** (−87 %, −36 %). ICON se trompe dans les deux sens
+  (−40 %, +70 %). Deux épisodes ne suffisent pas pour basculer ni pour recaler : il en faut 4 à 6.
+- **J-2** : pour le second épisode, ICON 49,4 et MeteoSuisse 17,3. Le premier n'a qu'un jour sur deux
+  à cette échéance (le journal MeteoSuisse a commencé le 24.11).
+- **Surveillance D-005** : sur l'épisode de novembre, le premier message est `SURESTIME`, les deux
+  derniers `SOUSESTIME`. L'erreur change de signe, donc pas de biais net de la conversion. Les deux
+  messages de décembre sont `OK`.
+- **Messages** : 4 en novembre, au-dessus de l'objectif de 3 (deux baisses puis une hausse en cinq
+  jours). 2 en décembre.
+- **13.12, sans annonce** : ILI2 a mesuré 10,0 cm le 14.12 à 7h, juste au seuil d'annonce de 10 cm.
+  ICON prévoyait 5,4 cm la veille (7,8 à J-2), MeteoSuisse 0,7. Stations voisines : 2 à 9 cm.

@@ -68,7 +68,7 @@ code.claude.com/docs/en/remote-control et code.claude.com/docs/en/chrome.
 |---|---|---|
 | `gregorysticher/meteo-alert` | public | Alertes vent et neige, boucle QA, producteur du webhook vent TRMNL |
 | `gregorysticher/trmnl-markup` | privé | Copie du markup TRMNL, écrite par `trmnl-sync[bot]` à chaque sauvegarde dans TRMNL : `src/` pour le DASHBOARD, `page-detail/src/` pour la page détail (plugin 471074, depuis le 2026-11-10) |
-| `gregorysticher/trmnl-watch` | privé | Veille hebdomadaire (lundi) : arrivée des special functions sur le TRMNL X. A sonné le 02/11/2026 à juste titre, coupée le 09/11/2026 |
+| `gregorysticher/trmnl-watch` | privé | Veille hebdomadaire (lundi) : commandes de menu du TRMNL X (PR firmware 923, D-016) : fusion, version publiée, page d'aide. Relancée le 2026-12-15 ; avant, elle suivait l'arrivée des special functions |
 | `gregorysticher/trmnl-watchdog` | privé | Santé et fraîcheur de Netatmo 396948 seul, via le MCP TRMNL, 3 runs/jour, ntfy sur transition. `degraded` collant depuis le 03/08/2026, données fraîches |
 
 **Ne jamais éditer `trmnl-markup` directement** : la sauvegarde suivante dans
@@ -86,7 +86,7 @@ Seul **DASHBOARD** est affiché ; il fusionne (Plugin Merge) les autres.
 | DASHBOARD | 392375 | Plugin Merge | — | Écran affiché |
 | Netatmo Data 2 | 396948 | Polling OAuth | `D` | Intérieur / extérieur |
 | Météo Carouge | 394232 | Webhook (alimenté par Homey, flow « Météo Carouge → TRMNL », toutes les 30 min ; D-014) | `M` | Prévisions, 7 jours, pluie, UV, phénomènes, rafales (VENT FORT) |
-| Détail vent et neige (ex-Vent Wingfoil, renommé le 2026-11-11) | 471074 | Webhook (alimenté par `wind-alert`) | `W` | Données du DASHBOARD ; son propre markup est la page détail vent et neige |
+| Détail vent et neige (ex-Vent Wingfoil, renommé le 2026-11-11) | 471074 | Webhook (alimenté par `wind-alert`) | `W` | Données du DASHBOARD ; son propre markup est la page détail, masquée dans la playlist (D-015) |
 | Maison (D-011, 2026-12-09) | 564658 | Webhook (alimenté par Homey, flow avancé « Température moyenne maison → TRMNL », toutes les 15 min) | `H` | Moyenne des vannes hors salles de bain, valeur principale INTÉRIEUR. Sans markup, masqué dans la playlist |
 
 Wind Forecast (392131), recette obsolète, a été désinstallé le 2026-11-08.
@@ -94,24 +94,18 @@ Neige Les Collines (395305), remplacé par `W.neige` (D-013), a été supprimé 
 
 E-mails de santé TRMNL activés sur les 5 plugins actifs (07/11/2026).
 
-Appareil : TRMNL X, firmware 1.8.18 (special functions disponibles via le menu de
-l'appareil, *Special...*). Playlist en *Repeat screen* : DASHBOARD, puis Détail vent et neige
-(page détail) avec un horaire 7h-22h tous les jours (depuis le 2026-11-21, après deux faux
-réveils nocturnes, 14.11 à 5h50 et 21.11 à 3h00, qui l'avaient laissée affichée des heures).
-Milieu deux fois (*Next Screen*) → page détail fraîche ; laissée là, l'écran y reste.
-Retour au DASHBOARD à 22h pas encore vérifié : le 21.11, de 21h30 à 22h20, l'écran était
-déjà sur le DASHBOARD (test sans conclusion, à refaire un soir avec la page détail affichée).
-Le 23.11, second essai sans conclusion : écran pas touché, resté sur le DASHBOARD. Indice
-fort : une livraison hors du rythme de 15 min à chaque bord de l'horaire (22h01 les 21 et
-23.11, 7h00 le 23.11) : TRMNL réévalue la playlist à 7h et à 22h, donc une page détail
-laissée à l'écran devrait céder la place au DASHBOARD à 22h. Pas encore observé.
-Guest Mode reste réglé en secours (*Special… › Guest Mode*, page détail 30 min). Les deux
-faux réveils sont une seconde requête de l'appareil quelques secondes après la normale
-(le 21.11, firmware 1.8.19 puis 1.8.18 : redémarrage probable), pas un appui. La droite ne fait qu'avancer dans l'historique
-de l'appareil (images en mémoire, doc TRMNL) : elle ne marche qu'après un retour à gauche,
-montre l'image gardée (données possiblement anciennes) et cesse dès qu'un nouvel écran
-arrive. Le handoff Cowork qui les disait
-indisponibles et citait 392131 ou le Col de Cou est périmé.
+Appareil : TRMNL X, firmware 1.8.21 (2026-12-15), rafraîchissement toutes les 15 min. Playlist en
+*Repeat screen* : **DASHBOARD seul** (D-015, Greg, 2026-12-14). Les quatre autres plugins sont masqués
+(« Hide this item »), pas retirés : ils servent de sources de données. Masqué, 471074 continue
+de recevoir ses données et d'être rendu par TRMNL (vu dans sa *Timeline* le 2026-12-15).
+
+Page détail à la demande : menu de l'appareil (milieu), *Special… › Guest Mode*, 30 min, puis retour
+seul au DASHBOARD. Le réglage est en place ; l'affichage n'a pas été revu depuis le masquage.
+
+Historique : la page détail a été dans la playlist du 2026-11-09 au 2026-12-14, de 7h à 22h à partir du
+2026-11-21. Deux faux réveils (14.11 à 5h50, 21.11 à 3h00) l'avaient laissée affichée des
+heures : une seconde requête de l'appareil quelques secondes après la normale, pas un appui. Avec un
+seul écran dans la playlist, ce cas ne peut plus la montrer.
 
 ### Notifications
 

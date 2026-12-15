@@ -8,8 +8,10 @@ copie.
 - **`meteo-alert`** est la seule source de vérité sur les conditions : prévisions
   MétéoSuisse, correction du biais, fenêtres, choix du spot, seuils, saison. Il publie
   deux sorties : l'alerte ntfy et ce payload.
-- **Les markups** (DASHBOARD 392375, dépôt `trmnl-markup` ; page détail du plugin « Détail vent et neige »
-  471074, dans la playlist de 7h à 22h et en Guest Mode) ne font que rendre. Il ne
+- **Les markups** (dépôt `trmnl-markup`) ne font que rendre. Le DASHBOARD (392375) est le seul
+  écran affiché. Le plugin « Détail vent et neige » (471074) est masqué dans la playlist depuis le
+  2026-12-14 (D-015) : il sert de source de données (`W`), et sa page détail ne se voit plus que
+  par Guest Mode. Un markup ne
   recalcule rien, ne retrie rien, ne convertit aucune unité et ne copie aucune valeur.
   Il garde seulement ce qui dépend de l'heure du rendu (fenêtre finie, âge des données)
   et la mise en forme.
@@ -34,6 +36,13 @@ le secret `TRMNL_WEBHOOK_URL`. Le payload remplace le précédent. Limites TRMNL
 données ne changent qu'à chaque run. À revoir si un second consommateur apparaît.
 
 ## Champs : `merge_variables`
+
+**Champs lus par la page détail seule** (relevé du 2026-12-15, D-015 ; tous restent envoyés) :
+- neige : `jours[].tn`, `tx`, `pl`, `iso`, `raf`, `sol`, `p` ; `h.pl`, `h.t` ; `alt` ; `avalanche` ;
+  `mesure.ta`, `mesure.hn` ;
+- vent : `spots`, `profil`, `plan`, `reco.raf`.
+
+`neige.h.h0` et `neige.h.cm` servent aussi au DASHBOARD depuis D-013 : à ne pas retirer.
 
 | Champ | Type | Sens | Écran |
 |---|---|---|---|
