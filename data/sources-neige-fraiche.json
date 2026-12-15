@@ -1,1 +1,7 @@
-{}
+{
+  "archive HS (SLF)": {
+    "depuis": "2026-12-15T16:49:10.213Z",
+    "dernier": "2026-12-15T16:49:10.213Z",
+    "message": "ILI2 : fetch failed : UND_ERR_CONNECT_TIMEOUT"
+  }
+}
