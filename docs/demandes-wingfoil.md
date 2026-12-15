@@ -610,3 +610,34 @@ du watchdog sur un plugin arrêté.
 
 ### Réponse
 
+
+---
+
+## D-016 — trmnl-watch : surveiller les commandes de menu sur le TRMNL X
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — mardi 15.12.2026, 22h05
+**Décidé par :** Greg, 15.12.2026
+
+### Contexte
+
+Newsletter TRMNL du 15.12.2026 (« what's new at TRMNL ») : « Home Assistant menu commands are
+coming soon to X devices » (PR usetrmnl/trmnl-firmware#923). Un menu d'actions sur l'appareil
+X se rapproche de ce que `trmnl-watch` surveille (afficher plus d'infos à la demande, par
+exemple le détail vent et neige, masqué de la playlist depuis D-015).
+
+Constat du 15.12 : le X est déjà en firmware **1.8.21** (recalibrage de la barre tactile),
+rafraîchissement 15 min. Dans « Controls », Guest Mode est réglé sur « Détail vent et neige
+for 30m ».
+
+### Ce qu'on te demande
+
+1. Ajouter à `trmnl-watch` la surveillance de cette fonction (PR #923 fusionnée, release
+   firmware qui la contient, doc help.trmnl.com), avec une notification quand elle est
+   disponible pour le X.
+2. Dire si elle peut servir sans Home Assistant (Greg a Homey Pro, pas Home Assistant), par
+   exemple pour afficher le détail vent et neige à la demande ; sinon, si le Guest Mode actuel
+   via la barre tactile couvre déjà le besoin.
+
+### Réponse
+
