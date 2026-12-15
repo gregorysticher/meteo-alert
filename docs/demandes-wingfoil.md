@@ -659,7 +659,7 @@ for 30m ».
 
 1. **Veille en service** dans `trmnl-watch`, chaque lundi. Une notification par étape, une seule
    fois : PR 923 fusionnée (ou fermée sans fusion), première version stable qui contient la fusion,
-   page d'aide qui en parle. Si une vérification échoue, le run est rouge. Le 15.12 : PR ouverte, prévue
+   `https` accepté si la première version ne le prenait pas, page d'aide qui en parle. Si une vérification échoue, le run est rouge. Le 15.12 : PR ouverte, prévue
    pour la version 1.8.23 ; rien dans la page d'aide. Notification de test envoyée (run vert).
    Les anciens signaux (arrivée des *special functions*) sont retirés, c'est fait depuis la 1.8.18.
 2. **Sans Home Assistant : pas utile pour l'instant, Guest Mode couvre le besoin.**
@@ -670,8 +670,8 @@ for 30m ».
    - Même avec un relais, la commande n'affiche rien : l'image en place reste, la playlist n'avance
      pas. Le détail n'arriverait qu'au rafraîchissement suivant, jusqu'à 15 min plus tard.
    - Guest Mode affiche la page détail depuis le même menu, puis revient au DASHBOARD après 30 min.
-   - À revoir si `https://` est accepté : quelqu'un l'a demandé sur la PR le 15.12. La notification
-     de sortie dira si c'est le cas. L'intérêt serait alors de lancer un flow Homey (lumières,
+   - À revoir si `https://` est accepté : quelqu'un l'a demandé sur la PR le 15.12. La veille
+     préviendra, même si cela n'arrive que dans une version suivante. L'intérêt serait alors de lancer un flow Homey (lumières,
      chauffage) depuis l'écran, pas d'afficher une page.
 
 ---
