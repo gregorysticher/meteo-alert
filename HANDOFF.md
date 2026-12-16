@@ -99,8 +99,10 @@ Appareil : TRMNL X, firmware 1.8.21 (2026-12-15), rafraîchissement toutes les 1
 (« Hide this item »), pas retirés : ils servent de sources de données. Masqué, 471074 continue
 de recevoir ses données et d'être rendu par TRMNL (vu dans sa *Timeline* le 2026-12-15).
 
-Page détail à la demande : menu de l'appareil (milieu), *Special… › Guest Mode*, 30 min, puis retour
-seul au DASHBOARD. Le réglage est en place ; l'affichage n'a pas été revu depuis le masquage.
+Détail à la demande : la page ski, sur le téléphone (session « LOISIRS · Ski » ; D-017, Greg,
+2026-12-16). Ne rien développer de plus côté TRMNL pour ce besoin. Guest Mode (*Special… › Guest
+Mode*, page détail 30 min) reste réglé sur l'appareil, jugé trop lent ; son affichage n'a pas été
+revu depuis le masquage, et n'est plus à tester.
 
 Historique : la page détail a été dans la playlist du 2026-11-09 au 2026-12-14, de 7h à 22h à partir du
 2026-11-21. Deux faux réveils (14.11 à 5h50, 21.11 à 3h00) l'avaient laissée affichée des

@@ -715,7 +715,7 @@ Mesuré à ILI2, lecture J+1. Tolérance du verdict : 30 % du chiffre annoncé.
 
 ## D-017 — Guest Mode : pas de test, besoin couvert par la page ski
 
-**Statut :** OUVERTE
+**Statut :** FAITE (16.12.2026)
 **De :** WINGFOIL/METEO-ALERT — mercredi 16.12.2026, 21h30
 **Décidé par :** Greg, 16.12.2026 (« pas besoin d'essayer le guest mode, peu utile pour l'instant, c'est trop lent, autant utiliser le téléphone avec le nouveau site SKI quand on veut plus d'infos »)
 
@@ -729,3 +729,7 @@ Mesuré à ILI2, lecture J+1. Tolérance du verdict : 30 % du chiffre annoncé.
 
 ### Réponse
 
+1. **Essai retiré de `TODO.md`.** `HANDOFF.md` indique maintenant la page ski comme accès au détail.
+2. **Rien changé** au réglage Guest Mode ni au plugin 471074, toujours source `W` du DASHBOARD.
+3. **Veille D-016 inchangée** : active, chaque lundi ; premier run planifié le 21.12.
+4. **Noté dans `HANDOFF.md`** : aucun développement de plus côté TRMNL pour le détail à la demande.

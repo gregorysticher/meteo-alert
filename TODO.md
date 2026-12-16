@@ -1,6 +1,6 @@
 # TODO — Weather station (meteo-alert + TRMNL)
 
-Dernière mise à jour : 2026-12-15
+Dernière mise à jour : 2026-12-16
 Session : Weather Station — https://claude.ai/code/session_01V44DmrGmT76TSq2yZ4XBUY — PC claude://claude.ai/epitaxy/local_0979867e-6d1b-45c0-973d-5fd7476274f3
 Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
@@ -18,9 +18,6 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
       alerte de la saison 2027 (dès le 2027-04-15).
 - [ ] **Foil 1600 cm²** : si tu le prends, me le dire — `seuil_kn` passe à 9,5.
       Échéance : avant le 2027-04-15.
-- [ ] **Essayer Guest Mode une fois** : milieu, *Special… › Guest Mode*. La page « Détail vent
-      et neige » doit s'afficher, puis le DASHBOARD revenir seul après 30 min. C'est le seul accès à
-      cette page depuis qu'elle est masquée (14.12). Me dire si ça marche.
 - [ ] **Second écran vide** : le signaler avec l'heure s'il revient (non
       reproduit le 2026-11-07). Spec B2.
 
@@ -63,6 +60,8 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ## Fait récemment
 
+- [x] 2026-12-16 — D-017 : pas d'essai du Guest Mode (Greg) ; le détail à la demande passe par la page
+      ski sur le téléphone. Réglage du X, plugin 471074 et veille `trmnl-watch` inchangés.
 - [x] 2026-12-15 — D-015 : DASHBOARD seul à l'écran, docs à jour, champs lus par la page détail seule
       listés dans le contrat. Aucun champ retiré.
 - [x] 2026-12-15 — D-016 : `trmnl-watch` relancé (lundi) pour les commandes de menu du TRMNL X (PR 923,
