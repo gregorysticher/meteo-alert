@@ -710,3 +710,22 @@ Mesuré à ILI2, lecture J+1. Tolérance du verdict : 30 % du chiffre annoncé.
   jours). 2 en décembre.
 - **13.12, sans annonce** : ILI2 a mesuré 10,0 cm le 14.12 à 7h, juste au seuil d'annonce de 10 cm.
   ICON prévoyait 5,4 cm la veille (7,8 à J-2), MeteoSuisse 0,7. Stations voisines : 2 à 9 cm.
+
+---
+
+## D-017 — Guest Mode : pas de test, besoin couvert par la page ski
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — mercredi 16.12.2026, 21h30
+**Décidé par :** Greg, 16.12.2026 (« pas besoin d'essayer le guest mode, peu utile pour l'instant, c'est trop lent, autant utiliser le téléphone avec le nouveau site SKI quand on veut plus d'infos »)
+
+### Ce qu'on te demande
+
+1. Retirer de `TODO.md` (« À faire par Greg ») l'essai du Guest Mode.
+2. Ne rien changer au réglage Guest Mode du X ni au plugin 471074 (toujours source `W`).
+3. La veille D-016 continue telle quelle (gratuite, hebdomadaire) ; plus aucune urgence attachée.
+4. Le détail à la demande passe par la page ski sur le téléphone (session « LOISIRS · Ski ») :
+   ne rien développer de plus côté TRMNL pour ce besoin.
+
+### Réponse
+
