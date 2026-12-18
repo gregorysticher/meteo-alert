@@ -733,3 +733,54 @@ Mesuré à ILI2, lecture J+1. Tolérance du verdict : 30 % du chiffre annoncé.
 2. **Rien changé** au réglage Guest Mode ni au plugin 471074, toujours source `W` du DASHBOARD.
 3. **Veille D-016 inchangée** : active, chaque lundi ; premier run planifié le 21.12.
 4. **Noté dans `HANDOFF.md`** : aucun développement de plus côté TRMNL pour le détail à la demande.
+
+---
+
+## D-018 — Neige : moyenne ICON + MétéoSuisse sur l'écran, et dans le journal QA
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — vendredi 18.12.2026, 22h25
+**Décidé par :** Greg, 18.12.2026
+
+### Contexte
+
+Épisode 19–22.12 au passage de 20h50 (18.12) : ICON 94 cm (98 mm), MétéoSuisse (`msl`)
+20 cm (24 mm), modèle long 43 cm. Greg a trouvé 94 cm suspect. Bilan sur les deux épisodes
+jugés depuis D-005 (prévision de la veille, somme sur l'épisode, contre HN_1D ILI2) :
+
+| Épisode | Mesuré | ICON | MétéoSuisse | Moyenne |
+|---|---|---|---|---|
+| 25–27.11 | 18,5 | 8,8 (−52 %) | 0,9 (−95 %) | 4,9 (−74 %) |
+| 9–12.12 | 34 | 62 (+83 %) | 26 (−23 %) | 44 (+30 %) |
+| Erreur absolue cumulée | | 38 | 25 | 24 |
+
+Trop peu d'épisodes pour changer la source des alertes (4 à 6, règle maintenue).
+
+### Décisions de Greg
+
+1. **Écran (DASHBOARD)** : toutes les chutes prévues affichées viennent de la **moyenne
+   simple ICON (conversion D-005) + MétéoSuisse (`msl`, même conversion)**, à la place
+   d'ICON seul : épisode (reste à tomber et total), « à venir 5 j », et la série par jour
+   si tu l'exposes. Libellé discret possible (« moy. 2 modèles »), à toi de proposer.
+2. **Journal QA** : ajoute la moyenne comme troisième prévision (`moy`) dans le journal et
+   dans les verdicts, à côté d'ICON et de MétéoSuisse, pour la juger automatiquement sur les
+   prochains épisodes. Choix de la source après 4 à 6 épisodes, avec les trois en concurrence.
+3. **Alertes ntfy : inchangées** (ICON), jusqu'à cette décision — sauf avis contraire de Greg,
+   question posée en parallèle dans la session chat.
+
+### Points à traiter
+
+- MétéoSuisse absent ou périmé : repli sur ICON seul, signalé à l'écran (pas de repli silencieux).
+- Horizon : si `msl` ne couvre pas un jour, la moyenne n'est faite que sur les jours couverts
+  par les deux ; dis comment tu l'affiches.
+- Le reste à tomber à l'heure du rendu (D-013) utilise la série horaire ICON : propose comment
+  le calculer pour la moyenne (par exemple, part horaire d'ICON appliquée au total moyen du jour).
+- Écart visible entre l'écran (moyenne) et une alerte ntfy (ICON) : à indiquer quelque part
+  (contrat, et une ligne dans le message ntfy si simple), pour que Greg ne s'en étonne pas.
+
+### Retour attendu
+
+Rendu de l'écran sur l'épisode 19–22.12 (avant/après) ; colonnes ajoutées au journal QA.
+
+### Réponse
+
