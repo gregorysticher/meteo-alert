@@ -765,8 +765,13 @@ Trop peu d'épisodes pour changer la source des alertes (4 à 6, règle maintenu
 2. **Journal QA** : ajoute la moyenne comme troisième prévision (`moy`) dans le journal et
    dans les verdicts, à côté d'ICON et de MétéoSuisse, pour la juger automatiquement sur les
    prochains épisodes. Choix de la source après 4 à 6 épisodes, avec les trois en concurrence.
-3. **Alertes ntfy : inchangées** (ICON), jusqu'à cette décision — sauf avis contraire de Greg,
-   question posée en parallèle dans la session chat.
+3. **Alertes ntfy : passent aussi sur la moyenne** (décidé par Greg le 18.12 à 23h15) : un seul
+   chiffre partout, écran et alertes. Mêmes règles qu'aujourd'hui (seuil, paliers hausse/baisse,
+   silence nocturne, horizon) appliquées à la moyenne. Le journal QA continue de juger ICON,
+   MétéoSuisse et la moyenne séparément ; le choix définitif de la source reste à 4 à 6 épisodes.
+   Au basculement, l'épisode en cours (19–22.12, annoncé 56 cm le 17.12 sur ICON) ne doit pas
+   produire de fausse « hausse » ou « baisse » due au seul changement de source : compare la
+   moyenne à ce qui a été annoncé, avec les paliers habituels, et dis ce que ça donne.
 
 ### Points à traiter
 
@@ -775,8 +780,7 @@ Trop peu d'épisodes pour changer la source des alertes (4 à 6, règle maintenu
   par les deux ; dis comment tu l'affiches.
 - Le reste à tomber à l'heure du rendu (D-013) utilise la série horaire ICON : propose comment
   le calculer pour la moyenne (par exemple, part horaire d'ICON appliquée au total moyen du jour).
-- Écart visible entre l'écran (moyenne) et une alerte ntfy (ICON) : à indiquer quelque part
-  (contrat, et une ligne dans le message ntfy si simple), pour que Greg ne s'en étonne pas.
+- Contrat TRMNL et spec : documenter que les chiffres de chute (alerte et écran) sont la moyenne.
 
 ### Retour attendu
 
