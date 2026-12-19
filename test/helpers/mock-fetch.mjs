@@ -17,6 +17,16 @@ if (spec) {
   let rates = Number(process.env.MOCK_RATES || 0);
   globalThis.fetch = async (url) => {
     if (rates > 0) { rates--; throw new Error('fetch failed (raté simulé)'); }
+    // MOCK_SLF : erreurs telles que Node les lève vraiment, sur le relevé SLF seulement.
+    if (process.env.MOCK_SLF && String(url).includes('/daily-snow')) {
+      switch (process.env.MOCK_SLF) {
+        case 'connexion': throw new TypeError('fetch failed', { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } });
+        case 'delai': throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+        case 'html': return new Response('<html>maintenance</html>', { status: 200 });
+        case 'code': throw new TypeError('x is not a function');
+        default: throw new Error(`MOCK_SLF inconnu : ${process.env.MOCK_SLF}`);
+      }
+    }
     if (process.env.MOCK_URLS) appendFileSync(process.env.MOCK_URLS, `${url}\n`);
     if (String(url).includes('ntfy.sh') && process.env.MOCK_NTFY_STATUS) {
       return new Response('panne', { status: +process.env.MOCK_NTFY_STATUS });

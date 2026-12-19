@@ -37,7 +37,11 @@ concurrency:
 jobs:
   alerte:
     runs-on: ubuntu-latest
-    steps:
+    env:
+      RELANCE: "0"
+    outputs:
+      relance: ${{ steps.mesure.outputs.relance }}
+    steps: &etapes
       - name: Checkout
         uses: actions/checkout@v7
         # Un run en file part de la pointe, pas du SHA de son événement.
@@ -55,6 +59,7 @@ jobs:
         run: node --test test/gravite.test.mjs test/snow.test.mjs test/snow-conversion.test.mjs test/reseau.test.mjs test/silence.test.mjs test/snow-verdict.test.mjs test/snow-msl.test.mjs
 
       - name: Vérifier la neige fraîche mesurée
+        id: mesure
         env:
           NTFY_TOPIC_NEIGE: ${{ secrets.NTFY_TOPIC_NEIGE }}
           DRY_RUN: ${{ inputs.dry_run }}
@@ -89,3 +94,15 @@ jobs:
           done
           echo "::error::push impossible après 3 essais"
           exit 1
+
+  # API SLF injoignable depuis la machine du premier job (Greg, 19.12.2026) : mêmes étapes,
+  # une seule fois, dans un nouveau job, donc sur une machine neuve. Réessayer sur la même
+  # n'a jamais marché. Ce job est le juge : rouge, donc e-mail, s'il échoue aussi. Le premier
+  # job reste rouge s'il a une autre cause d'échec ; la relance tourne quand même.
+  relance:
+    needs: alerte
+    if: ${{ !cancelled() && needs.alerte.outputs.relance == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      RELANCE: "1"
+    steps: *etapes

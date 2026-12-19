@@ -32,10 +32,8 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 - [x] D-008 : premières lignes `msl` / `msl7` / `icon7` (run de 16h23 le 2026-11-24) et
       premier tableau « ICON contre MeteoSuisse » (17h47) vérifiés, bons.
-- [ ] Neige fraîche, API SLF injoignable (UND_ERR_CONNECT_TIMEOUT) : 5 runs rouges du 1er au 19.12, et aucun
-      second essai n'a jamais réussi. Les 5 étaient sur les régions de runner us-west-2 (4 sur 8) et
-      us-east-1 (1 sur 5) ; 0 sur 67 ailleurs. Attendre sur la même machine ne sert donc à rien :
-      relancer dans un nouveau run (comme `relance.mjs`). Proposé à Greg le 2026-12-19.
+- [ ] Neige fraîche : à la première vraie panne SLF, vérifier que le job `relance` rattrape le relevé
+      (vu seulement sur panne simulée, le 2026-12-19).
 - [ ] D-018 : mention de la source (`N.src`) dans le markup du DASHBOARD et rendu avant/après, dès
       que Greg est reconnecté à TRMNL ; passer ensuite la demande à FAITE.
 - [ ] D-008 : bilan ICON, MeteoSuisse et moyenne (D-018, `data/episodes-neige-qa.csv`) à chaque épisode ; 2 faits sur 4 à 6 (25-26.11 et
@@ -72,8 +70,9 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 - [x] 2026-12-19 — D-018 en service (12h38) : neige prévue = moyenne ICON + MeteoSuisse, alertes, écran et
       journal QA. Épisode 19-22.12 : 75 cm annoncés sur ICON, 44 en moyenne, aucun message au basculement.
       453 tests, deux relectures indépendantes. Reste la mention de la source à l'écran.
-- [x] 2026-12-19 — Neige fraîche : second essai de l'API SLF après 3 min au lieu de 20 s (« oui, allonge »
-      de Greg), après 4 runs rouges en décembre. Insuffisant : échec quand même à 12h00 le jour même.
+- [x] 2026-12-19 — Neige fraîche : API SLF injoignable → relance immédiate sur une autre machine GitHub
+      (« oui, remplace » de Greg), à la place de l'attente de 3 min qui n'avait pas suffi à 12h00. Essayé
+      sur GitHub en panne simulée : rattrapé ; panne aux deux passages : rouge.
 - [x] 2026-12-16 — D-017 : pas d'essai du Guest Mode (Greg) ; le détail à la demande passe par la page
       ski sur le téléphone. Réglage du X, plugin 471074 et veille `trmnl-watch` inchangés.
 - [x] 2026-12-15 — D-015 : DASHBOARD seul à l'écran, docs à jour, champs lus par la page détail seule

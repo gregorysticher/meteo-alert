@@ -639,13 +639,70 @@ test('annoncée : 429 Open-Meteo -> rouge, état, écran et journal intacts ; le
 });
 
 
-test('fraîche : relevé SLF injoignable -> second essai 9 fois plus tard ; archive HS inchangée', () => {
-  const r = lancer('snow-fresh-alert.mjs', slf(3, 1), { MOCK_RATES: '1', ESSAI_ATTENTE_S: '0.01' });
+// Relance sur une autre machine (Greg, 19.12.2026) : RELANCE = "0" premier passage, "1" relance.
+function fraicheRelance(mock, env) {
+  const dir = mkdtempSync(join(tmpdir(), 'relance-slf-'));
+  try {
+    const o = join(dir, 'o'), res = join(dir, 'r');
+    writeFileSync(o, ''); writeFileSync(res, '');
+    const r = lancer('snow-fresh-alert.mjs', mock, { GITHUB_OUTPUT: o, GITHUB_STEP_SUMMARY: res, ...env });
+    return { ...r, sortie: readFileSync(o, 'utf8'), resume: readFileSync(res, 'utf8') };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const VRAI = { DRY_RUN: 'false', NTFY_TOPIC_NEIGE: 'x' };
+
+test('fraîche : SLF injoignable, 429 ou 5xx au premier passage -> vert, relance demandée, rien écrit', () => {
+  for (const [mock, env] of [[slf(30), { MOCK_RATES: '2' }], ['network-error', {}],
+    [slf(30), { MOCK_SLF: 'connexion' }], [slf(30), { MOCK_SLF: 'delai' }],
+    [{ status: 503, body: {} }, {}], [{ status: 429, body: {} }, {}]]) {
+    const r = fraicheRelance(mock, { ...VRAI, RELANCE: '0', ...env });
+    assert.equal(r.code, 0, r.out);
+    assert.equal(r.sortie, 'relance=true\n');
+    assert.match(r.out, /::warning title=API SLF injoignable::/);
+    assert.match(r.resume, /Relance immédiate sur une autre machine/);
+    assert.doesNotMatch(r.out, /Archive HS/);
+    assert.deepEqual(r.fichiers, [], 'la relance fait tout');
+  }
+});
+
+test('fraîche : SLF injoignable pendant la relance, ou hors workflow -> rouge, pas d\'autre relance', () => {
+  for (const RELANCE of ['1', '']) {
+    const r = fraicheRelance(slf(30), { ...VRAI, RELANCE, MOCK_RATES: '2' });
+    assert.equal(r.code, 1, r.out);
+    assert.equal(r.sortie, '');
+  }
+});
+
+test('fraîche : 4xx, réponse illisible, erreur de code, station absente ou HN_1D invalide -> rouge, jamais de relance', () => {
+  for (const [mock, env] of [[{ status: 422, body: {} }], [{ body: [] }], [slf(null)],
+    [slf(30), { MOCK_SLF: 'html' }], [slf(30), { MOCK_SLF: 'code' }]]) {
+    const r = fraicheRelance(mock, { ...VRAI, RELANCE: '0', ...env });
+    assert.equal(r.code, 1, r.out);
+    assert.equal(r.sortie, '');
+  }
+});
+
+test('fraîche : second essai réussi -> pas de relance ; la relance notifie normalement', () => {
+  const un = fraicheRelance(slf(3, 1), { RELANCE: '0', MOCK_RATES: '1' });
+  assert.deepEqual([un.code, un.sortie], [0, '']);
+  const r = fraicheRelance(slf(30), { ...VRAI, RELANCE: '1' });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /measurement-api\.slf\.ch .*nouvel essai dans 0\.09 s/);
-  const hs = lancer('snow-fresh-alert.mjs', slf(3, 1), { DRY_RUN: 'false', NTFY_TOPIC_NEIGE: 'x',
-    MOCK_STATION: '{"status":503,"body":{}}', ESSAI_ATTENTE_S: '0.01' });
-  assert.match(hs.out, /HTTP 503\) — nouvel essai dans 0\.01 s/);
+  assert.match(r.out, /À notifier : Neige fraîche/);
+  assert.ok(r.fichiers.includes('snow-fresh-alerted.json'));
+});
+
+// Le YAML lui-même : sans le second job, une panne SLF finirait verte et muette.
+test('workflow neige fraîche : job relance câblé, mêmes étapes, une seule relance', () => {
+  const y = readFileSync(join(RACINE, '.github', 'workflows', 'snow-fresh-alert.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const [un, deux] = y.slice(y.indexOf('\njobs:')).split('\n  relance:\n');
+  assert.match(un, /\n {2}alerte:\n {4}runs-on: ubuntu-latest\n {4}env:\n {6}RELANCE: "0"\n {4}outputs:\n {6}relance: \$\{\{ steps\.mesure\.outputs\.relance \}\}\n {4}steps: &etapes\n/);
+  assert.match(un, /id: mesure\n[\s\S]*run: node snow-fresh-alert\.mjs/);
+  assert.match(deux, /^ {4}needs: alerte\n {4}if: \$\{\{ !cancelled\(\) && needs\.alerte\.outputs\.relance == 'true' \}\}\n {4}runs-on: ubuntu-latest\n {4}env:\n {6}RELANCE: "1"\n {4}steps: \*etapes\s*$/);
+  assert.doesNotMatch(y, /continue-on-error/);
+  // Un RELANCE redéfini dans une étape l'emporterait sur celui du job : relance verte et muette.
+  assert.equal(y.match(/^\s*RELANCE:/gm).length, 2);
 });
 
 test('fraîche : archive HS injoignable -> vert, un seul nouvel essai, stations suivantes sautées', () => {

@@ -28,7 +28,7 @@
 //
 // ESSAI_ATTENTE_S : attente avant le second essai (20 s par défaut, 0 en test).
 //                   fetchEssai(url, opts, { attenteFois: n }) l'allonge n fois
-//                   (meta AROME : 4 ; relevé SLF : 9, soit 3 min).
+//                   (meta AROME : 4).
 // secoursSi       : statuts HTTP traités comme « sans réponse » (voir fetchEssai).
 // DELAI_MAX_S     : délai d'un essai, lecture du corps comprise, avant abandon.
 // delaiAdresseS   : silence toléré d'une adresse de secours avant la suivante

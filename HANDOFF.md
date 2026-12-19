@@ -164,6 +164,10 @@ finit vert avec un avertissement « Open-Meteo refusé, relance à HHhMM » si l
 programmée et que le refus est la seule cause (étape `Verdict`, `relance.mjs verdict`) ;
 sinon rouge. La relance est le juge : rouge si elle échoue. Son résumé dit si l'alerte est
 rattrapée.
+**Neige fraîche, API SLF injoignable (19.12.2026)** : certaines machines GitHub ne joignent pas le
+SLF. Le job `alerte` (`RELANCE=0`) finit alors vert avec un avertissement, et le job `relance`
+du même run (`RELANCE=1`, mêmes étapes par ancre YAML) refait tout sur une autre machine : rouge s'il
+échoue aussi. Rien à inscrire ni à commiter, les deux jobs sont dans le même run.
 **Relance orpheline (D-010)** : la relance programmée est inscrite dans
 `data/relance-neige.json` (heure prévue, run d'origine), commité. Étape « Contrôler la
 relance inscrite » (`relance.mjs controle`, après l'alerte) : effacée par la relance

@@ -30,7 +30,7 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from "fs";
 import { notifier, sortieSiEchecs } from "./notify.mjs";
 import { fetchEssai } from "./reseau.mjs";
-import { initSources, informatif, sourceOk, enPanne, bilanSources } from "./gravite.mjs";
+import { initSources, informatif, sourceOk, enPanne, bilanSources, erreurDeCode } from "./gravite.mjs";
 import { journaliserMesures, journaliserHs, lire, rapport } from "./snow-qa.mjs";
 import {
   lireEnvois, mesuresReference, verdicts, ecrireVerdicts, comparaisonEpisodes, verdictsModeles, ecrireEpisodes,
@@ -73,16 +73,32 @@ const API = "https://measurement-api.slf.ch/public/api/imis/daily-snow";
 // pour qu'un run sauté ou en retard ne laisse pas de trou.
 const API_STATION = (code) =>
   `https://measurement-api.slf.ch/public/api/imis/station/${code}/measurements?period_in_days=7`;
-// Relevé ILI2 (critique) : second essai 3 min après le premier (9 × 20 s) au lieu de 20 s.
-// Quatre runs rouges du 4 au 19.12.2026, API SLF injoignable aux deux essais (Greg, 19.12.2026).
-// L'archive HS, informative, garde 20 s.
-const SLF_ATTENTE_FOIS = 9;
 const ETAT_FILE = "snow-fresh-alerted.json";
 const TZ = "Europe/Zurich";
 
 const NTFY_TOPIC = process.env.NTFY_TOPIC_NEIGE;
 const DRY_RUN = process.env.DRY_RUN === "true";
 const IGNORER_SAISON = process.env.IGNORER_SAISON === "true";
+
+// Relance sur une autre machine (Greg, 19.12.2026). Du 1er au 19.12, 5 runs rouges : API SLF
+// injoignable, toujours sur les mêmes régions de runners, et aucun second essai sur la même
+// machine n'a jamais réussi, même 3 min plus tard. RELANCE, posée par snow-fresh-alert.yml :
+//   "0" : premier passage ; SLF injoignable, 429 ou 5xx -> sortie relance=true, code 0, et le
+//         job « relance » refait tout sur une machine neuve ;
+//   "1" : c'est la relance, elle est le juge : rouge si elle échoue aussi ;
+//   absente (lancement local) : pas de relance, rouge.
+const RELANCE = process.env.RELANCE;
+let relanceDemandee = false;
+
+function demanderRelance(cause) {
+  if (RELANCE !== "0" || !process.env.GITHUB_OUTPUT) return false;
+  appendFileSync(process.env.GITHUB_OUTPUT, "relance=true\n");
+  relanceDemandee = true;
+  const texte = `API SLF : ${cause}. Relance immédiate sur une autre machine : elle dira si l'alerte est rattrapée.`;
+  console.error(`::warning title=API SLF injoignable::${texte}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `**${texte}**\n\n`);
+  return true;
+}
 
 if (!NTFY_TOPIC && !DRY_RUN) {
   console.error("Erreur : NTFY_TOPIC_NEIGE manquante.");
@@ -155,8 +171,10 @@ async function main() {
   try {
     const res = await fetchEssai(`${API}?period_in_days=3`, {
       headers: { Accept: "application/json" },
-    }, { attenteFois: SLF_ATTENTE_FOIS });
+    });
     if (!res.ok) {
+      // Un autre 4xx est une requête fausse : la relancer ne changerait rien.
+      if ((res.status === 429 || res.status >= 500) && demanderRelance(`HTTP ${res.status}`)) return;
       console.log(`API SLF indisponible (HTTP ${res.status}) — aucune alerte.`);
       process.exitCode = 1;
       return;
@@ -164,6 +182,9 @@ async function main() {
     const data = await res.json();
     releves = Array.isArray(data) ? data : [];
   } catch (err) {
+    // Réponse illisible ou erreur de code : une autre machine n'y changerait rien.
+    const panne = !(err instanceof SyntaxError) && !erreurDeCode(err);
+    if (panne && demanderRelance(err.cause?.code ?? err.message)) return;
     console.log(`Erreur d'accès à l'API SLF : ${err.message} — aucune alerte.`);
     process.exitCode = 1;
     return;
@@ -272,6 +293,7 @@ async function main() {
 // envoyées (snow-verdict.mjs) et archive des HS à la demi-heure. Information
 // seulement (D-007) : une panne donne un avertissement, rouge après 24 h.
 async function qaNeige() {
+  if (relanceDemandee) return;   // la relance refait tout, archive HS comprise
   const jour = aujourdhuiLocal();
   if (!enSaison(jour) && !IGNORER_SAISON) return;
   try {
