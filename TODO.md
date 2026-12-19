@@ -1,6 +1,6 @@
 # TODO — Weather station (meteo-alert + TRMNL)
 
-Dernière mise à jour : 2026-12-16
+Dernière mise à jour : 2026-12-19
 Session : Weather Station — https://claude.ai/code/session_01V44DmrGmT76TSq2yZ4XBUY — PC claude://claude.ai/epitaxy/local_0979867e-6d1b-45c0-973d-5fd7476274f3
 Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
@@ -11,6 +11,9 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ## À faire par Greg
 
+- [ ] **Se reconnecter à TRMNL dans Chrome sur le PC** (https://trmnl.com/login, cocher « Keep me
+      signed in »), puis le dire à la session Weather Station : elle ajoutera la source de la
+      prévision neige à l'écran (« moy. 2 mod. » ou « ICON seul », D-018). Les chiffres sont déjà bons.
 - [ ] **Signaler fausses alertes et manques** (vent au printemps, neige cet
       hiver) — seule matière pour calibrer seuils, secteurs et ratio de rafales.
 - [ ] **Valider le format d'alerte vent** sur une vraie journée ventée (rendu
@@ -29,7 +32,9 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 - [x] D-008 : premières lignes `msl` / `msl7` / `icon7` (run de 16h23 le 2026-11-24) et
       premier tableau « ICON contre MeteoSuisse » (17h47) vérifiés, bons.
-- [ ] D-008 : bilan ICON contre MeteoSuisse à chaque épisode ; 2 faits sur 4 à 6 (25-26.11 et
+- [ ] D-018 : mention de la source (`N.src`) dans le markup du DASHBOARD et rendu avant/après, dès
+      que Greg est reconnecté à TRMNL ; passer ensuite la demande à FAITE.
+- [ ] D-008 : bilan ICON, MeteoSuisse et moyenne (D-018, `data/episodes-neige-qa.csv`) à chaque épisode ; 2 faits sur 4 à 6 (25-26.11 et
       9-12.12, dans `docs/demandes-wingfoil.md`). Recalage ensuite.
 - [ ] D-009 : au prochain refus d'Open-Meteo, vérifier en vrai que le run d'origine finit
       vert avec « Open-Meteo refusé, relance à HHhMM », et que la relance rend le verdict.
@@ -60,6 +65,11 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ## Fait récemment
 
+- [x] 2026-12-19 — D-018 en service (12h38) : neige prévue = moyenne ICON + MeteoSuisse, alertes, écran et
+      journal QA. Épisode 19-22.12 : 75 cm annoncés sur ICON, 44 en moyenne, aucun message au basculement.
+      453 tests, deux relectures indépendantes. Reste la mention de la source à l'écran.
+- [x] 2026-12-19 — Neige fraîche : second essai de l'API SLF après 3 min au lieu de 20 s (« oui, allonge »
+      de Greg), après 4 runs rouges en décembre. Pas encore éprouvé par une vraie panne.
 - [x] 2026-12-16 — D-017 : pas d'essai du Guest Mode (Greg) ; le détail à la demande passe par la page
       ski sur le téléphone. Réglage du X, plugin 471074 et veille `trmnl-watch` inchangés.
 - [x] 2026-12-15 — D-015 : DASHBOARD seul à l'écran, docs à jour, champs lus par la page détail seule

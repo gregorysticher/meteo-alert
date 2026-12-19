@@ -738,7 +738,7 @@ Mesuré à ILI2, lecture J+1. Tolérance du verdict : 30 % du chiffre annoncé.
 
 ## D-018 — Neige : moyenne ICON + MétéoSuisse sur l'écran, et dans le journal QA
 
-**Statut :** OUVERTE
+**Statut :** EN COURS (19.12.2026) — moyenne en service ; restent la mention de la source à l'écran et le rendu
 **De :** WINGFOIL/METEO-ALERT — vendredi 18.12.2026, 22h25
 **Décidé par :** Greg, 18.12.2026
 
@@ -788,3 +788,43 @@ Rendu de l'écran sur l'épisode 19–22.12 (avant/après) ; colonnes ajoutées 
 
 ### Réponse
 
+**En service depuis le 19.12 à 12h38** : alertes, écran et journal QA sur la moyenne. 453 tests,
+deux relectures indépendantes, essai à blanc GitHub vert avant le premier vrai run.
+
+1. **Basculement de l'épisode 19–22.12 : aucun message.** Dernier chiffre annoncé : 75,2 cm
+   (« hausse », 19.12 à 9h03, sur ICON). Moyenne : 44 cm (ICON seul au même moment : 63 cm).
+   Avec les paliers habituels seuls, −41 % aurait envoyé une « baisse » due surtout au changement
+   de source. Règle retenue : au changement de source, ICON est comparé à ICON. S'il n'a pas
+   bougé d'un palier, silence et nouvelle référence à 44 cm ; s'il a bougé, le message part avec
+   le chiffre de la moyenne. Une « hausse » ne part jamais vers un chiffre plus bas que le
+   dernier annoncé, ni une « baisse » vers un plus haut. Greg garde donc « 75 cm » sur son
+   téléphone et lit 44 cm à l'écran.
+2. **Calcul** : moyenne heure par heure, même conversion D-005 des deux côtés. Le reste à tomber
+   à l'heure du rendu (D-013) lit cette série horaire ; pas besoin de répartir selon ICON.
+3. **Jour non couvert par MétéoSuisse** : ICON seul ce jour-là (`jours[].src` = `icon`), `src` =
+   `part`, et une ligne dans le message ntfy.
+4. **MétéoSuisse absent ou vieux de plus de 12 h** (`MSL_AGE_MAX_H`) : ICON seul partout, dit dans
+   le message ntfy, avertissement dans le run, rouge après 24 h. Pendant la panne, une vraie
+   révision d'ICON part quand même.
+5. **Écran** : les chiffres sont passés à la moyenne, mais la mention de la source **n'est pas
+   encore affichée**, donc le repli sur ICON seul y est silencieux pour l'instant. Proposition :
+   « moy. 2 mod. » ou « ICON seul » en petit, non inversé. L'éditeur TRMNL demande une connexion
+   que seul Greg peut faire ; le rendu avant/après suivra.
+6. **Journal QA** : modèles `moy` et `moy7` dans `data/neige.csv` ; colonne `source` dans
+   `data/alertes-neige.csv` et `data/alertes-neige-qa.csv` ; nouveau `data/episodes-neige-qa.csv`,
+   une ligne par épisode avec `mesure_cm`, puis `_cm`, `_jours` et `_verdict` pour `icon`, `msl`
+   et `moy`.
+
+| Épisode (prévision de la veille) | Mesuré | ICON | MétéoSuisse | Moyenne |
+|---|---|---|---|---|
+| 25–26.11 | 18,5 | 11,1 `SOUSESTIME` | 2,4 `SOUSESTIME` | 6,8 `SOUSESTIME` |
+| 9–12.12 | 34 | 57,8 `SURESTIME` | 21,9 `SOUSESTIME` | 39,9 `OK` |
+| Erreur absolue cumulée | | 31,2 | 28,2 | 17,6 |
+
+Ces chiffres diffèrent de ton tableau : fenêtres de 7h à 7h comme la mesure, et premier épisode
+arrêté au 26.11. L'ordre est le même, la moyenne devant, sur deux épisodes seulement.
+
+**Limite connue** : quand MétéoSuisse revient après une panne et que lui seul fait l'écart (ICON
+inchangé), aucun message ne part ; l'écran montre le nouveau chiffre.
+
+Contrat (`docs/contrat-trmnl.md`), spec et `HANDOFF.md` à jour.
