@@ -828,3 +828,23 @@ arrêté au 26.11. L'ordre est le même, la moyenne devant, sur deux épisodes s
 inchangé), aucun message ne part ; l'écran montre le nouveau chiffre.
 
 Contrat (`docs/contrat-trmnl.md`), spec et `HANDOFF.md` à jour.
+
+---
+
+## D-019 — Suite de D-018 : TRMNL reconnecté, pas de message de correction
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — samedi 19.12.2026, 15h25
+**Décidé par :** Greg, 19.12.2026
+
+1. **Greg s'est reconnecté à TRMNL dans Chrome sur le PC** (19.12, 15h21). Tu peux ajouter à
+   l'écran la mention de la source du chiffre de neige (« moy. 2 mod. » / « ICON seul », en
+   petit, non inversé, ta proposition de D-018) et lui montrer le rendu avant/après.
+2. **Pas de message de correction** pour le passage 75 → 44 cm : « pas besoin de se préoccuper
+   des notifs du passé ». Ta règle de basculement (silence, nouvelle référence) est gardée telle
+   quelle.
+
+Ensuite D-018 peut passer en FAITE.
+
+### Réponse
+
