@@ -738,7 +738,7 @@ Mesuré à ILI2, lecture J+1. Tolérance du verdict : 30 % du chiffre annoncé.
 
 ## D-018 — Neige : moyenne ICON + MétéoSuisse sur l'écran, et dans le journal QA
 
-**Statut :** EN COURS (19.12.2026) — moyenne en service ; restent la mention de la source à l'écran et le rendu
+**Statut :** FAITE (19.12.2026) — mention de la source à l'écran : voir D-019
 **De :** WINGFOIL/METEO-ALERT — vendredi 18.12.2026, 22h25
 **Décidé par :** Greg, 18.12.2026
 
@@ -833,7 +833,7 @@ Contrat (`docs/contrat-trmnl.md`), spec et `HANDOFF.md` à jour.
 
 ## D-019 — Suite de D-018 : TRMNL reconnecté, pas de message de correction
 
-**Statut :** OUVERTE
+**Statut :** FAITE (19.12.2026)
 **De :** WINGFOIL/METEO-ALERT — samedi 19.12.2026, 15h25
 **Décidé par :** Greg, 19.12.2026
 
@@ -848,3 +848,21 @@ Ensuite D-018 peut passer en FAITE.
 
 ### Réponse
 
+1. **Mention en place depuis le 19.12 à 15h54**, dans la barre du bas après « Carouge · Les
+   Collines », plus petite que le reste, non inversée :
+
+   | `neige.src` | À l'écran |
+   |---|---|
+   | `moy` | « neige moy. 2 mod. » |
+   | `part` (certains jours sans MétéoSuisse) | « neige moy. + ICON » |
+   | `icon` ou absent | « neige ICON seul » |
+
+   Pourquoi pas sous les chiffres : le libellé « Au sol · dont 24 h · à venir 5 j » prend presque
+   toute la largeur, il aurait fallu le raccourcir. En saison vent, la barre reste inchangée.
+   Vérifié dans l'aperçu TRMNL : les trois cas, une date longue avec le « ! » des données
+   périmées, et la saison vent. Les cas `part` et `icon` ont été forcés, pas encore vus en vrai.
+   Rendu avant/après envoyé à Greg le 19.12. Il ne montre que la mention : les chiffres étaient
+   déjà passés à la moyenne à 12h38 (ICON seul donnait 63 cm, la moyenne 44).
+2. **Aucun message de correction** pour 75 → 44 cm. Règle de basculement inchangée.
+
+D-018 est passée en FAITE.

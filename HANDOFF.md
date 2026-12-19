@@ -144,7 +144,7 @@ alerte et écran. Moyenne heure par heure, chaque modèle converti D-005. MeteoS
 périmé (run de plus de 12 h) : ICON seul, dit dans le message et par `neige.src`. Les heures
 MeteoSuisse reçues sont gardées dans `data/msl-heures.json` (un run ne remonte qu'à 13 h). Au
 changement de source, ICON est comparé à ICON : message seulement s'il a bougé d'un palier.
-La mention de la source à l'écran n'est pas encore dans le markup (19.12). ICON reste la source critique. Choix
+L'écran dit la source dans la barre du bas, en petit (D-019, 19.12) : « neige moy. 2 mod. » (`moy`), « neige moy. + ICON » (`part`), « neige ICON seul » (`icon` ou absent). ICON reste la source critique. Choix
 définitif après 4 à 6 épisodes : `data/episodes-neige-qa.csv` juge les trois séparément.
 
 Règles dans `snow-episodes.mjs` ; état dans `snow-forecast-alerted.json`. L'alerte écrit
