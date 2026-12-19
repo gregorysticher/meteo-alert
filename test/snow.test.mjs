@@ -639,6 +639,15 @@ test('annoncée : 429 Open-Meteo -> rouge, état, écran et journal intacts ; le
 });
 
 
+test('fraîche : relevé SLF injoignable -> second essai 9 fois plus tard ; archive HS inchangée', () => {
+  const r = lancer('snow-fresh-alert.mjs', slf(3, 1), { MOCK_RATES: '1', ESSAI_ATTENTE_S: '0.01' });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /measurement-api\.slf\.ch .*nouvel essai dans 0\.09 s/);
+  const hs = lancer('snow-fresh-alert.mjs', slf(3, 1), { DRY_RUN: 'false', NTFY_TOPIC_NEIGE: 'x',
+    MOCK_STATION: '{"status":503,"body":{}}', ESSAI_ATTENTE_S: '0.01' });
+  assert.match(hs.out, /HTTP 503\) — nouvel essai dans 0\.01 s/);
+});
+
 test('fraîche : archive HS injoignable -> vert, un seul nouvel essai, stations suivantes sautées', () => {
   const urls = join(tmpdir(), `urls-hs-${process.pid}.log`);
   writeFileSync(urls, '');

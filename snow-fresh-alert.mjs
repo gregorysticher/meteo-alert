@@ -70,6 +70,10 @@ const API = "https://measurement-api.slf.ch/public/api/imis/daily-snow";
 // pour qu'un run sauté ou en retard ne laisse pas de trou.
 const API_STATION = (code) =>
   `https://measurement-api.slf.ch/public/api/imis/station/${code}/measurements?period_in_days=7`;
+// Relevé ILI2 (critique) : second essai 3 min après le premier (9 × 20 s) au lieu de 20 s.
+// Quatre runs rouges du 4 au 19.12.2026, API SLF injoignable aux deux essais (Greg, 19.12.2026).
+// L'archive HS, informative, garde 20 s.
+const SLF_ATTENTE_FOIS = 9;
 const ETAT_FILE = "snow-fresh-alerted.json";
 const TZ = "Europe/Zurich";
 
@@ -148,7 +152,7 @@ async function main() {
   try {
     const res = await fetchEssai(`${API}?period_in_days=3`, {
       headers: { Accept: "application/json" },
-    });
+    }, { attenteFois: SLF_ATTENTE_FOIS });
     if (!res.ok) {
       console.log(`API SLF indisponible (HTTP ${res.status}) — aucune alerte.`);
       process.exitCode = 1;
