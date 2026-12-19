@@ -122,7 +122,7 @@ l'envoi a réussi).
 | Workflow | Cron (UTC) | Ce qu'il fait |
 |---|---|---|
 | `wind-alert.yml` | `17 1,5,9,13,17,21 * * *` (depuis le 2026-11-07, à suivre) | Prévisions MétéoSuisse 8 spots, alertes 3 étages, QA, webhook TRMNL. Tourne hors saison (QA + webhook), n'alerte que du 15/04 au 15/10 |
-| `snow-forecast-alert.yml` | `23 4,15 * * *` | Open-Meteo `meteoswiss_icon_seamless` 5 j, cumul par épisode ≥ `vars.SEUIL_NEIGE_CM` (10) |
+| `snow-forecast-alert.yml` | `23 4,15 * * *` | Moyenne Open-Meteo `meteoswiss_icon_seamless` et MeteoSuisse Planachaux (D-018), 5 j, cumul par épisode ≥ `vars.SEUIL_NEIGE_CM` (10) |
 | `snow-fresh-alert.yml` | `47 5,16 * * *` | SLF IMIS ILI2 (HN_1D) ≥ `vars.SEUIL_NEIGE_FRAICHE_CM` (10) ; journal et rapport prévision/mesure (`data/neige.csv`) |
 | `probe-windlive.yml` | manuel | Sonde de découverte WindLive (lecture seule) |
 
@@ -136,7 +136,16 @@ heures (`cron-garde.mjs`, 3 h ; 4,5 h une fois le Worker actif).
 réveil par le 4e cron du Worker (`3 5,6,7 * * *`, 7h03 jour ouvré / 8h03 sinon).
 
 **Variables neige** : `SEUIL_NEIGE_CM` (10), `HAUSSE_NEIGE_CM` (5), `HAUSSE_NEIGE_PCT` (30),
-`MARGE_ANNUL_NEIGE_CM` (2), `PROLONGE_MIN_NEIGE_CM` (2), `AFFICHAGE_NEIGE_CM` (5).
+`MARGE_ANNUL_NEIGE_CM` (2), `PROLONGE_MIN_NEIGE_CM` (2), `AFFICHAGE_NEIGE_CM` (5),
+`MSL_AGE_MAX_H` (facultative, 12).
+
+**Neige prévue = moyenne ICON + MeteoSuisse** (D-018, Greg, 18.12.2026 ; `snow-moyenne.mjs`),
+alerte et écran. Moyenne heure par heure, chaque modèle converti D-005. MeteoSuisse absent ou
+périmé (run de plus de 12 h) : ICON seul, dit dans le message et par `neige.src`. Les heures
+MeteoSuisse reçues sont gardées dans `data/msl-heures.json` (un run ne remonte qu'à 13 h). Au
+changement de source, aucun message pour un épisode suivi. ICON reste la source critique. Choix
+définitif après 4 à 6 épisodes : `data/episodes-neige-qa.csv` juge les trois séparément.
+
 Règles dans `snow-episodes.mjs` ; état dans `snow-forecast-alerted.json`. L'alerte écrit
 `data/neige-ecran.json`, que `wind-alert` joint au payload ; si l'épisode change, le
 workflow neige relance `wind-alert` aussitôt (étape informative depuis D-008). Journal

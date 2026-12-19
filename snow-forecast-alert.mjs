@@ -13,6 +13,10 @@
 // journée. Règles d'envoi (nouvelle, hausse, baisse, prolongation, annulation) :
 // snow-episodes.mjs.
 //
+// Depuis D-018 (Greg 18.12.2026) : le chiffre de l'alerte et de l'écran est la MOYENNE d'ICON
+// et de MeteoSuisse Planachaux (snow-moyenne.mjs). MeteoSuisse absent ou périmé : ICON seul,
+// dit à l'écran et dans le message. ICON reste la source critique (sans lui, pas d'alerte).
+//
 // Neige en cm : conversion D-005 (snow-conversion.mjs), précipitation horaire × part
 // neige × rapport selon la température, et non plus snowfall_sum (0,7 cm/mm fixe), gardé
 // au journal pour comparaison.
@@ -36,6 +40,8 @@
 //   TEMP_NEIGE_C=-5      → conversion D-005 : en dessous, toute la précipitation compte
 //                          en neige (variable de dépôt TEMP_NEIGE_C)
 //   TEMP_PLUIE_C=5       → ... au-dessus, rien (variable TEMP_PLUIE_C)
+//   MSL_AGE_MAX_H=12     → MeteoSuisse périmé au-delà, en heures : ICON seul (variable
+//                          MSL_AGE_MAX_H, D-018)
 //   AFFICHAGE_CM=5       → à l'écran, chute montrée sans inversion à partir de ce
 //                          cumul à venir (variable AFFICHAGE_NEIGE_CM)
 //
@@ -53,6 +59,7 @@ import { episodes as decouper, decider, ecranNeige } from "./snow-episodes.mjs";
 import { journaliserEnvoi } from "./snow-verdict.mjs";
 import { neigeJournaliere, neigeHoraire, TEMP_NEIGE_C, TEMP_PLUIE_C } from "./snow-conversion.mjs";
 import { previsionMsl, heuresIcon, cumuls, DEBUT_RELEVE_H } from "./snow-msl.mjs";
+import { fusionner, lireMagasin, ecrireMagasin, serieMoyenne, srcEcran, couvre, AGE_MAX_H } from "./snow-moyenne.mjs";
 
 // ══════ PARAMÈTRES ══════
 const LAT = 46.1913556421;
@@ -77,6 +84,7 @@ const HAUSSE_PCT = nombreEnv("HAUSSE_PCT", 30);
 const MARGE_CM = nombreEnv("MARGE_CM", 2);
 const PROLONGE_MIN_CM = nombreEnv("PROLONGE_MIN_CM", 2);
 const AFFICHAGE_CM = nombreEnv("AFFICHAGE_CM", 5);
+const MSL_AGE_MAX = nombreEnv("MSL_AGE_MAX_H", AGE_MAX_H);
 const TEMP_NEIGE = nombreEnv("TEMP_NEIGE_C", TEMP_NEIGE_C);
 const TEMP_PLUIE = nombreEnv("TEMP_PLUIE_C", TEMP_PLUIE_C);
 // Page détail (snow-detail.mjs) : « jour de poudre ». Information seulement.
@@ -90,7 +98,7 @@ const SEUIL_FORCE = Boolean(process.env.SEUIL_FORCE);
 // Réglage absurde : le script tourne avec les défauts, mais le run est rouge.
 function reglages() {
   const r = { hausse: HAUSSE_CM, hausseRel: HAUSSE_PCT / 100, marge: MARGE_CM,
-    prolongeMin: PROLONGE_MIN_CM, affichage: AFFICHAGE_CM,
+    prolongeMin: PROLONGE_MIN_CM, affichage: AFFICHAGE_CM, mslAgeMax: MSL_AGE_MAX,
     bornes: { neige: TEMP_NEIGE, pluie: TEMP_PLUIE } };
   const refuser = (msg, cle, defaut) => {
     const texte = typeof defaut === "object" ? `${defaut.neige} / ${defaut.pluie} °C` : defaut;
@@ -101,6 +109,7 @@ function reglages() {
   if (r.hausse <= 0) refuser(`HAUSSE_CM = ${r.hausse}`, "hausse", 5);
   if (!(HAUSSE_PCT >= 0 && HAUSSE_PCT <= 100)) refuser(`HAUSSE_PCT = ${HAUSSE_PCT}`, "hausseRel", 0.3);
   if (r.affichage <= 0) refuser(`AFFICHAGE_CM = ${r.affichage}`, "affichage", 5);
+  if (!(r.mslAgeMax > 0 && r.mslAgeMax <= 48)) refuser(`MSL_AGE_MAX_H = ${r.mslAgeMax}`, "mslAgeMax", AGE_MAX_H);
   if (r.prolongeMin < 0) refuser(`PROLONGE_MIN_CM = ${r.prolongeMin}`, "prolongeMin", 2);
   if (!(TEMP_NEIGE < TEMP_PLUIE && TEMP_NEIGE >= -20 && TEMP_PLUIE <= 20)) {
     refuser(`TEMP_NEIGE_C = ${TEMP_NEIGE}, TEMP_PLUIE_C = ${TEMP_PLUIE}`, "bornes",
@@ -176,13 +185,25 @@ function sauverEtat(episodes) {
 const periode = (e) =>
   e.debut === e.fin ? label(e.debut) : `${label(e.debut)} → ${label(e.fin)}`;
 
-function notification({ type, episode: e, record: r }) {
+// `src` : source des jours à venir (srcEcran). ICON seul se dit dans le message (D-018). Après un
+// recalage sur la moyenne, « avant » donne la moyenne d'alors et le chiffre annoncé.
+function notification(d, src) {
+  const n = texteNotification(d);
+  if (src === "icon") n.corps += "\nICON seul : prévision MétéoSuisse indisponible.";
+  if (src === "part") n.corps += "\nICON seul certains jours : MétéoSuisse incomplet.";
+  return n;
+}
+const annonce = (r) => Math.round(r.recale ?? r.total);
+const derniere = (r) => (r?.recale == null ? "à la dernière alerte"
+  : `en moyenne des deux modèles avant, ${annonce(r)} cm annoncés`);
+
+function texteNotification({ type, episode: e, record: r }) {
   if (type === "decale") {
     const detail = e.jours.map((j) => `${label(j.d)} ${Math.round(j.v)} cm`).join("\n");
     return {
       titre: `Neige décalée — ${LIEU}`,
       corps: `${Math.round(e.total)} cm cumulés · ${periode(e)}\n` +
-        `(annoncé avant : ${periode(r)}, ${Math.round(r.total)} cm)\n${detail}`,
+        `(annoncé avant : ${periode(r)}, ${annonce(r)} cm)\n${detail}`,
       priorite: "high",
     };
   }
@@ -190,7 +211,7 @@ function notification({ type, episode: e, record: r }) {
     const reste = e ? `${Math.round(e.total)} cm prévus désormais` : "plus rien de prévu";
     return {
       titre: `Annulé — neige ${LIEU}`,
-      corps: `L'épisode annoncé (${periode(r)}, ${Math.round(r.total)} cm) ` +
+      corps: `L'épisode annoncé (${periode(r)}, ${annonce(r)} cm) ` +
         `ne tient plus (seuil ${SEUIL_CM} cm) : ${reste}.`,
       priorite: "default",
     };
@@ -204,12 +225,12 @@ function notification({ type, episode: e, record: r }) {
   };
   const avant = {
     nouvelle: "",
-    hausse: ` (${Math.round(r?.total)} cm à la dernière alerte)`,
+    hausse: ` (${Math.round(r?.total)} cm ${derniere(r)})`,
     // Plage d'avant aussi : la baisse peut venir avec un changement de jours (D-002).
-    baisse: r ? ` (${Math.round(r.total)} cm à la dernière alerte, ${periode(r)})` : "",
+    baisse: r ? ` (${Math.round(r.total)} cm ${derniere(r)}, ${periode(r)})` : "",
     // Le cumul d'avant aussi : une prolongation peut s'accompagner d'une forte baisse
     // (13/11/2026 : 64 cm sur 2 j annoncés, puis « prolongé » à 28 cm sur 3 j).
-    prolonge: ` (${Math.round(r?.total)} cm sur ${r?.duree} j à la dernière alerte)`,
+    prolonge: ` (${Math.round(r?.total)} cm sur ${r?.duree} j ${derniere(r)})`,
   };
   return {
     titre: titres[type],
@@ -300,13 +321,53 @@ async function journaliserLong(url, jour) {
   }
 }
 
-// Journal en parallèle (D-008, Décision 1) : prévision MeteoSuisse Planachaux convertie D-005,
-// par jour civil (msl) et par fenêtre du relevé 7h → 7h (msl7). Information seulement ;
-// source informative (D-007). DRY_RUN : lue et affichée, rien d'écrit.
-const SOURCE_MSL = "MeteoSuisse Planachaux (journal)";
-async function journaliserMsl(jour, bornes, { ecrire = true } = {}) {
+// Prévision MeteoSuisse Planachaux, lue avant la décision (D-018). Panne : null, avertissement,
+// et le magasin sert encore s'il est assez récent. Source informative (D-007).
+const SOURCE_MSL = "MeteoSuisse Planachaux";
+const MAGASIN_MSL = "magasin MeteoSuisse";
+async function lireMsl(bornes) {
   try {
-    const { run, point, heures } = await previsionMsl({ alt: ALT, bornes });
+    const p = await previsionMsl({ alt: ALT, bornes });
+    sourceOk(SOURCE_MSL);
+    return p;
+  } catch (err) {
+    informatif(SOURCE_MSL, err);
+    return null;
+  }
+}
+// Magasin à jour du dernier run lu (snow-moyenne.mjs). Illisible : on repart du run lu.
+function magasinMsl(prevision, finMs) {
+  let m = null;
+  try {
+    m = lireMagasin();
+    sourceOk(MAGASIN_MSL);
+  } catch (err) {
+    informatif(MAGASIN_MSL, err);
+  }
+  if (!prevision) return m;
+  if (Number.isFinite(finMs) && !couvre(prevision.heures, Date.now(), finMs)) {
+    informatif(SOURCE_MSL, `run ${prevision.run} incomplet (${prevision.heures.length} h) : pas utilisé pour la moyenne`);
+    return m;
+  }
+  m = fusionner(m, prevision, Date.now());
+  // Un seuil forcé est un essai, mais ces heures sont de vraies prévisions : elles se gardent.
+  if (!DRY_RUN) {
+    try {
+      ecrireMagasin(m);
+    } catch (err) {
+      informatif(MAGASIN_MSL, err);
+    }
+  }
+  return m;
+}
+
+// Journal (D-008, Décision 1) : MeteoSuisse par jour civil (msl) et par fenêtre du relevé
+// 7h → 7h (msl7). DRY_RUN : affiché, rien d'écrit.
+const JOURNAL_MSL = "journal neige MeteoSuisse";
+function journaliserMsl(jour, prevision, { ecrire = true } = {}) {
+  if (!prevision) return;
+  try {
+    const { run, point, heures } = prevision;
     const ecrits = [];
     for (const [modele, debutH] of [["msl", 0], ["msl7", DEBUT_RELEVE_H]]) {
       const c = cumuls(heures, debutH).filter((x) => x.jour >= jour);
@@ -319,9 +380,9 @@ async function journaliserMsl(jour, bornes, { ecrire = true } = {}) {
     }
     console.log(`Journal neige MeteoSuisse : run ${run}, point ${point.id} (${point.alt} m)` +
       (ecrire ? `, ${ecrits.join(" + ")} ligne(s) ajoutée(s).` : ", rien d'écrit (DRY_RUN)."));
-    sourceOk(SOURCE_MSL);
+    sourceOk(JOURNAL_MSL);
   } catch (err) {
-    informatif(SOURCE_MSL, err);
+    informatif(JOURNAL_MSL, err);
   }
 }
 
@@ -408,16 +469,16 @@ async function main() {
     informatif("snowfall_sum (journal)", `inexploitable (unité ${uF}) : 0,7 fixe absent du journal`);
     neigeFixe = dates.map(() => null);
   } else sourceOk("snowfall_sum (journal)");
-  const neige = neigeJournaliere(data.hourly, dates, regl.bornes);
+  const neigeIcon = neigeJournaliere(data.hourly, dates, regl.bornes);
   console.log(`Conversion D-005 : neige sous ${regl.bornes.neige} °C, rien au-dessus de ${regl.bornes.pluie} °C.`);
   // À venir seulement : c'est ce qui prouve que l'alerte voit quelque chose.
   // Réponse 200 mais vide, ou sans aucune valeur de neige exploitable :
   // l'alerte serait aveugle, le run doit être rouge.
   const iFutur = dates.flatMap((d, i) => (d >= jour ? [i] : []));
   const datesFutur = iFutur.map((i) => dates[i]);
-  const neigeFutur = iFutur.map((i) => neige[i]);
+  const neigeFutur = iFutur.map((i) => neigeIcon[i]);
   const valides = neigeFutur.filter((v) => typeof v === "number" && Number.isFinite(v));
-  if (datesFutur.length === 0 || neige.length !== dates.length || valides.length === 0) {
+  if (datesFutur.length === 0 || neigeIcon.length !== dates.length || valides.length === 0) {
     console.log(
       `Données journalières inexploitables (${datesFutur.length} jours à venir, ` +
       `${valides.length} valeurs de neige) — aucune alerte.`
@@ -426,9 +487,30 @@ async function main() {
     return;
   }
 
-  console.log("\nPrévisions journalières :");
-  for (let i = 0; i < datesFutur.length; i++) {
-    console.log(`  ${label(datesFutur[i])} · ${neigeFutur[i]} cm (0,7 fixe : ${neigeFixe[iFutur[i]]} cm)`);
+  // Chiffre de l'alerte et de l'écran : moyenne ICON + MeteoSuisse (D-018), ou ICON seul.
+  const previsionMeteoSuisse = await lireMsl(regl.bornes);
+  const entree = { hourly: data.hourly, dates, neigeIcon, decalageS: data.utc_offset_seconds,
+    bornes: regl.bornes, maintenantMs: Date.now(), ageMaxH: regl.mslAgeMax };
+  let moyenne;
+  try {
+    // Fin de la dernière heure d'ICON : MeteoSuisse doit aller jusque-là.
+    const finMs = Date.parse(`${data.hourly.time.at(-1)}:00Z`) - data.utc_offset_seconds * 1000;
+    moyenne = serieMoyenne({ ...entree, magasin: magasinMsl(previsionMeteoSuisse, finMs) });
+  } catch (err) {
+    informatif("moyenne ICON + MeteoSuisse", err);   // l'alerte part quand même, sur ICON
+    moyenne = serieMoyenne({ ...entree, magasin: null });
+  }
+  // MeteoSuisse répond, mais son run est trop vieux (ou inutilisable) : ça doit se voir.
+  if (moyenne.src === "icon" && previsionMeteoSuisse) informatif(SOURCE_MSL, moyenne.raison);
+  const neige = moyenne.neige;
+  console.log(moyenne.src === "moy"
+    ? `Source : moyenne ICON + MeteoSuisse (run de ${moyenne.ageH.toFixed(1)} h).`
+    : `Source : ICON seul — ${moyenne.raison}.`);
+
+  console.log("\nPrévisions journalières (chiffre de l'alerte) :");
+  for (const i of iFutur) {
+    console.log(`  ${label(dates[i])} · ${neige[i]} cm ${moyenne.srcJours[i] === "moy" ? "(moyenne" : "(pas de moyenne"} ; ` +
+      `ICON : ${neigeIcon[i]} cm ; ICON 0,7 fixe : ${neigeFixe[i]} cm)`);
   }
   // Journal QA : sa panne ne doit pas empêcher l'alerte (avant D-007, elle tuait le run).
   if (!DRY_RUN) {
@@ -452,12 +534,25 @@ async function main() {
     } catch (err) {
       informatif("journal neige 7h-7h", err);
     }
+    // Moyenne (D-018) : jours de l'alerte couverts par les deux modèles (moy), et fenêtre du
+    // relevé (moy7), pour la juger à côté d'ICON et de MeteoSuisse.
+    try {
+      const iMoy = iFutur.filter((i) => moyenne.srcJours[i] === "moy");
+      const c = cumuls(moyenne.heures, DEBUT_RELEVE_H).filter((x) => x.jour >= jour);
+      const n = journaliserPrevision(jour, iMoy.map((i) => dates[i]), iMoy.map((i) => neige[i]), { modele: "moy" }) +
+        journaliserPrevision(jour, c.map((x) => x.jour), c.map((x) => x.cm), {
+          modele: "moy7", annexes: { mm: c.map((x) => x.mm), pluie: c.map((x) => x.pluie), tMoy: c.map((x) => x.tMoy) },
+        });
+      console.log(`Journal neige, moyenne : ${n} ligne(s) ajoutée(s).`);
+      sourceOk("journal neige moyenne");
+    } catch (err) {
+      informatif("journal neige moyenne", err);
+    }
   }
 
-  const episodes = decouper(dates, neige, {
-    minJour: MIN_JOUR_CM,
-    retenir: (d) => enSaison(d) || IGNORER_SAISON,
-  });
+  const decoupe = { minJour: MIN_JOUR_CM, retenir: (d) => enSaison(d) || IGNORER_SAISON };
+  const episodes = decouper(dates, neige, decoupe);
+  const srcAffichee = srcEcran(dates, moyenne.srcJours, jour);
 
   console.log(`\nÉpisodes neigeux détectés : ${episodes.length}`);
   for (const e of episodes) {
@@ -473,7 +568,14 @@ async function main() {
     jour, seuil: SEUIL_CM, ...regl, memoire: JOURS_PASSES, inconnus,
     // Dernier jour de l'horizon du modèle : exclu pour une nouvelle alerte (D-002).
     horizon: dates.at(-1),
+    src: moyenne.src,
+    icon: decouper(dates, neigeIcon, decoupe),
   });
+  for (const d of decisions) {
+    if (d.type || !d.record || (d.record.src ?? "icon") === moyenne.src) continue;
+    console.log(`Changement de source, pas de message : ${periode(d.record)}, ${d.record.total} cm ` +
+      (moyenne.src === "moy" ? `→ référence ${d.apres?.total ?? "—"} cm en moyenne.` : "gardés (ICON seul pour ce run)."));
+  }
   if (SEUIL_FORCE) {
     decisions = decisions.filter((d) => d.type !== "annule" && d.type !== "decale");
     console.log("Seuil forcé : ni annulation ni état écrit.");
@@ -481,7 +583,7 @@ async function main() {
   const aEnvoyer = decisions.filter((d) => d.type);
 
   console.log(`\nÀ notifier : ${aEnvoyer.length}`);
-  for (const d of aEnvoyer) console.log(`  [${d.type}] ${notification(d).corps.split("\n")[0]}`);
+  for (const d of aEnvoyer) console.log(`  [${d.type}] ${notification(d, srcAffichee).corps.split("\n")[0]}`);
 
   const ecran = {
     maj: new Date().toISOString().slice(0, 16).replace(/[-:T]/g, ""),
@@ -494,10 +596,13 @@ async function main() {
   // touche pas l'alerte : bloc vide, avertissement. Bulletin d'avalanches et relevés ILI2 :
   // ajoutés par wind-alert à chaque envoi vers TRMNL (ils vieillissent plus vite).
   ecran.alt = ALT;
+  // D-018 : source des chutes affichées, en tout et par jour.
+  ecran.src = srcAffichee;
+  ecran.jours = ecran.jours.map((x) => ({ ...x, src: moyenne.srcJours[dates.indexOf(x.d)] }));
   ecran.hmod = hauteurModele(data, Date.now());
   try {
     ecran.jours = detailJours(data, dates, neige, ecran.jours, POUDRE_REGL);
-    ecran.h = heuresDetail(data, Date.now(), neigeHoraire, regl.bornes);
+    ecran.h = heuresDetail(data, Date.now(), neigeHoraire, regl.bornes, { cmH: moyenne.cmH });
     sourceOk("détail des jours (écran)");
   } catch (err) {
     informatif("détail des jours (écran)", err);
@@ -506,7 +611,7 @@ async function main() {
 
   if (DRY_RUN) {
     console.log("\nJournal MeteoSuisse (DRY_RUN, lu seulement) :");
-    await journaliserMsl(jour, regl.bornes, { ecrire: false });
+    journaliserMsl(jour, previsionMeteoSuisse, { ecrire: false });
     console.log("\n*** DRY_RUN — aucune notif envoyée, aucun état écrit ***");
     return;
   }
@@ -516,7 +621,7 @@ async function main() {
   for (const d of decisions) {
     let garde = d.apres;
     if (d.type) {
-      const n = notification(d);
+      const n = notification(d, srcAffichee);
       const ok = await notifier(NTFY_TOPIC, n.titre, n.corps, {
         priorite: n.priorite,
         tags: d.type === "annule" ? ["snowflake", "annul"] : ["snowflake"],
@@ -528,7 +633,7 @@ async function main() {
       // repart pas) : avertissement.
       else if (!SEUIL_FORCE) {
         try {
-          journaliserEnvoi(d, { jour, seuil: SEUIL_CM });
+          journaliserEnvoi(d, { jour, seuil: SEUIL_CM, source: moyenne.src });
           sourceOk("journal des alertes neige");
         } catch (err) {
           informatif("journal des alertes neige", err);
@@ -543,7 +648,7 @@ async function main() {
   if (!SEUIL_FORCE) ecrireEcran(ecran);
   // Après les envois : une panne ou une lenteur de ces journaux ne retarde aucune alerte.
   await journaliserLong(url, jour);
-  await journaliserMsl(jour, regl.bornes);
+  journaliserMsl(jour, previsionMeteoSuisse);
 }
 
 main()

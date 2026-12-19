@@ -73,7 +73,7 @@ jobs:
           git config --global user.name "snow-alert-bot"
           git config --global user.email "snow-alert-bot@users.noreply.github.com"
           # Un par un : un git add avec un chemin absent n'ajoute RIEN.
-          for f in snow-fresh-alerted.json data/neige.csv data/alertes-neige-qa.csv data/neige-hs.csv data/sources-neige-fraiche.json; do
+          for f in snow-fresh-alerted.json data/neige.csv data/alertes-neige-qa.csv data/episodes-neige-qa.csv data/neige-hs.csv data/sources-neige-fraiche.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           if git diff --staged --quiet; then

@@ -2,13 +2,13 @@
 // biais par échéance (alerte et 0,7 fixe), archive des HS.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   verdict, mesurePlage, verdicts, episodes, ligneEnvoi, journaliserEnvoi, lireEnvois,
   ecrireVerdicts, mesuresReference, biaisParEcheance, rapportTemperature,
-  rapport, ALIGNEMENT, comparaisonJours, comparaisonEpisodes,
+  rapport, ALIGNEMENT, comparaisonJours, comparaisonEpisodes, verdictsModeles, ecrireEpisodes,
 } from '../snow-verdict.mjs';
 import { journaliserHs } from '../snow-qa.mjs';
 
@@ -111,9 +111,9 @@ test('journal des envois : ligne écrite, relue, annulation sur la plage annulé
     journaliserEnvoi({ type: 'annule', episode: null,
       record: { debut: '2026-11-17', fin: '2026-11-18', total: 30 } }, { jour: '2026-11-15', seuil: 10, maintenant }, fichier);
     assert.equal(readFileSync(fichier, 'utf8'),
-      'envoye_le,type,debut,fin,annonce_cm,avant_cm,echeance_j,seuil_cm\n' +
-      '2026-11-15T07:03Z,hausse,2026-11-15,2026-11-19,88.6,67.9,0,10\n' +
-      '2026-11-15T07:03Z,annule,2026-11-17,2026-11-18,0,30,2,10\n');
+      'envoye_le,type,debut,fin,annonce_cm,avant_cm,echeance_j,seuil_cm,source\n' +
+      '2026-11-15T07:03Z,hausse,2026-11-15,2026-11-19,88.6,67.9,0,10,\n' +
+      '2026-11-15T07:03Z,annule,2026-11-17,2026-11-18,0,30,2,10,\n');
     const l = lireEnvois(fichier);
     assert.equal(l[0].annonce_cm, 88.6);
     assert.equal(l[1].avant_cm, 30);
@@ -136,8 +136,8 @@ test('fichier des verdicts : réécrit en entier', () => {
     ecrireVerdicts(verdicts([envoi('hausse', 40)], m, { jour: '2026-11-20' }), fichier);
     ecrireVerdicts(verdicts([envoi('hausse', 40)], m, { jour: '2026-11-20' }), fichier);
     assert.equal(readFileSync(fichier, 'utf8'),
-      'envoye_le,episode,type,debut,fin,annonce_cm,seuil_cm,mesure_j_cm,verdict_j,mesure_j1_cm,verdict_j1,verdict\n' +
-      '2026-11-13T10:00Z,2026-11-15,hausse,2026-11-15,2026-11-16,40,10,35,OK,,?,?\n');
+      'envoye_le,episode,type,debut,fin,annonce_cm,seuil_cm,mesure_j_cm,verdict_j,mesure_j1_cm,verdict_j1,verdict,source\n' +
+      '2026-11-13T10:00Z,2026-11-15,hausse,2026-11-15,2026-11-16,40,10,35,OK,,?,?,\n');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -227,8 +227,8 @@ const MESURES = new Map([['2026-11-26', 6], ['2026-11-27', 2]]);
 
 test('D-008 : comparaison par jour à J-1, mesure datée J+1', () => {
   assert.deepEqual(comparaisonJours(JOURNAL, MESURES), [
-    { jour: '2026-11-25', icon: 18, icon7: 14, msl: 2, msl7: 5, mesure: 6 },
-    { jour: '2026-11-26', icon: null, icon7: 7, msl: null, msl7: 1.5, mesure: 2 },
+    { jour: '2026-11-25', icon: 18, icon7: 14, msl: 2, msl7: 5, moy: 10, moy7: 9.5, mesure: 6 },
+    { jour: '2026-11-26', icon: null, icon7: 7, msl: null, msl7: 1.5, moy: null, moy7: 4.3, mesure: 2 },
   ]);
 });
 
@@ -240,6 +240,45 @@ test('D-008 : total par épisode des fenêtres, J-1 et J-2, couverture partielle
   // Épisode d'avant le journal MeteoSuisse : absent.
   assert.deepEqual(comparaisonEpisodes([envoi('nouvelle', 40)], JOURNAL, MESURES, { jour: '2026-11-28' }), []);
   const texte = rapport(verdicts(envois, MESURES, { jour: '2026-11-28' }), JOURNAL, MESURES, { jour: '2026-11-28' });
-  assert.match(texte, /\| 2026-11-25 \| 18 \| 14 \| 2 \| 5 \| 6 \|/);
-  assert.match(texte, /\| 2026-11-25 → 2026-11-26 \| 21 \| 6\.5 \| 29 \| 4 \| 8 \|/);
+  assert.match(texte, /\| 2026-11-25 \| 18 \| 14 \| 2 \| 5 \| 10 \| 9\.5 \| 6 \|/);
+  assert.match(texte, /\| 2026-11-25 → 2026-11-26 \| 21 \| 6\.5 \| 13\.8 \| 29 \| 4 \| 16\.5 \| 8 \|/);
+  assert.match(texte, /\| 8 \| 21 RATE \| 6\.5 OK \| 13\.8 RATE \|/);
+  assert.match(texte, /Erreur absolue cumulée, 1 épisode\(s\)\*\* \| \| 13 \| 1\.5 \| 5\.8 \|/);
+});
+
+test('D-018 : verdict par modèle, moyenne du journal préférée, épisodes partiels ou en attente hors somme', () => {
+  const j = [...JOURNAL, pv('2026-11-24T16:24Z', '2026-11-25', 8, 1, 'moy7'),
+    pv('2026-11-29T04:24Z', '2026-11-30', 20, 1, 'icon7'), pv('2026-11-29T04:24Z', '2026-11-30', 10, 1, 'msl7')];
+  const envois = [envoi('nouvelle', 29, 10, '2026-11-25', '2026-11-26', '2026-11-22T08:03Z'),
+    envoi('nouvelle', 29, 10, '2026-11-30', '2026-12-01', '2026-11-28T08:03Z')];
+  const m = new Map([...MESURES, ['2026-12-01', 14], ['2026-12-02', 1]]);
+  const v = verdictsModeles(comparaisonEpisodes(envois, j, m, { jour: '2026-12-05' }));
+  assert.equal(v.lignes[0].moy_cm, 12.3, '8 au journal + 4,3 déduit');
+  assert.deepEqual([v.lignes[1].icon_jours, v.lignes[1].icon_verdict, v.lignes[1].moy_verdict], [1, '?', '?']);
+  assert.equal(v.juges, 1);
+  assert.deepEqual(v.somme, { icon: 13, msl: 1.5, moy: 4.3 });
+  const attente = verdictsModeles(comparaisonEpisodes(envois, j, m, { jour: '2026-12-01' }));
+  assert.equal(attente.lignes[1].moy_verdict, 'ATTENTE');
+  const dir = mkdtempSync(join(tmpdir(), 'qa-neige-'));
+  try {
+    ecrireEpisodes(v.lignes, join(dir, 'e.csv'));
+    assert.equal(readFileSync(join(dir, 'e.csv'), 'utf8').split('\n')[1],
+      '2026-11-25,2026-11-26,2,10,8,MESURE,21,2,RATE,6.5,2,OK,12.3,2,RATE');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('D-018 : journal des envois d\'avant (sans source) -> en-tête complété, lignes gardées', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qa-neige-'));
+  const fichier = join(dir, 'a.csv');
+  try {
+    writeFileSync(fichier, 'envoye_le,type,debut,fin,annonce_cm,avant_cm,echeance_j,seuil_cm\n' +
+      '2026-12-17T07:04Z,nouvelle,2026-12-19,2026-12-21,56.1,,2,10\n');
+    journaliserEnvoi({ type: 'baisse', episode: { debut: '2026-12-19', fin: '2026-12-22', total: 25 },
+      record: { total: 41, recale: 75.2 } }, { jour: '2026-12-20', seuil: 10, source: 'moy',
+      maintenant: new Date('2026-12-20T08:03:00Z') }, fichier);
+    const l = lireEnvois(fichier);
+    assert.equal(l[0].source, '');
+    assert.equal(l[0].annonce_cm, 56.1);
+    assert.deepEqual([l[1].source, l[1].avant_cm], ['moy', 75.2], 'avant = chiffre annoncé, pas le recalage');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

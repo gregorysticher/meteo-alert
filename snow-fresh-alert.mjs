@@ -32,7 +32,10 @@ import { notifier, sortieSiEchecs } from "./notify.mjs";
 import { fetchEssai } from "./reseau.mjs";
 import { initSources, informatif, sourceOk, enPanne, bilanSources } from "./gravite.mjs";
 import { journaliserMesures, journaliserHs, lire, rapport } from "./snow-qa.mjs";
-import { lireEnvois, mesuresReference, verdicts, ecrireVerdicts, rapport as rapportVerdicts } from "./snow-verdict.mjs";
+import {
+  lireEnvois, mesuresReference, verdicts, ecrireVerdicts, comparaisonEpisodes, verdictsModeles, ecrireEpisodes,
+  rapport as rapportVerdicts,
+} from "./snow-verdict.mjs";
 
 // ══════ OUTILS DE CONFIGURATION ══════
 // "Number(x) || defaut" rejetterait un seuil de 0, qui est justement la
@@ -282,8 +285,12 @@ async function qaNeige() {
     }
     const tolerance = pct / 100;
     const qa = verdicts(lireEnvois(), mesures, { jour, tolerance });
-    if (!DRY_RUN) ecrireVerdicts(qa);
-    const texte = rapportVerdicts(qa, lignes, mesures, { jour });
+    if (!DRY_RUN) {
+      ecrireVerdicts(qa);
+      // ICON, MeteoSuisse et la moyenne jugés séparément, par épisode (D-018).
+      ecrireEpisodes(verdictsModeles(comparaisonEpisodes(qa, lignes, mesures, { jour }), tolerance).lignes);
+    }
+    const texte = rapportVerdicts(qa, lignes, mesures, { jour, tolerance });
     console.log("\n" + texte);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, texte + "\n");
     sourceOk("QA alertes neige");

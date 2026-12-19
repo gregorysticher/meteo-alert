@@ -8,14 +8,15 @@
 //   run        horodatage UTC du run (AAAA-MM-JJTHH:MMZ)
 //   source     prev (neige prévue du jour, voir cm) | mesure (HN_1D du relevé)
 //   jour       date locale AAAA-MM-JJ
-//   cm         valeur en cm. prev icon : neige de l'alerte, conversion D-005 depuis le
+//   cm         valeur en cm. prev icon : neige de l'alerte jusqu'à D-018, conversion D-005 depuis le
 //              21.11.2026 (snow-conversion.mjs), snowfall_sum avant ; prev long : snowfall_sum
 //   echeance_j prev : jours entre la date du run et le jour prévu (0 = jour
 //              même) ; mesure : vide
-//   modele     prev : icon (celui de l'alerte) | long (plugin écran, 16 jours) |
+//   modele     prev : icon (celui de l'alerte jusqu'au 19.12.2026) | long (plugin écran, 16 jours) |
 //              icon7 (ICON, fenêtre du relevé 7h → 7h rangée au jour où elle commence) |
 //              msl, msl7 (MeteoSuisse Planachaux, jour civil et fenêtre 7h → 7h, D-008,
-//              snow-msl.mjs). Fenêtre du jour J : se compare au HN_1D daté J+1
+//              snow-msl.mjs) | moy, moy7 (moyenne ICON + MeteoSuisse, D-018,
+//              snow-moyenne.mjs ; moy = chiffre de l'alerte). Fenêtre du jour J : se compare au HN_1D daté J+1
 //   mm, pluie_mm, t_moy  prev : précipitations, part de pluie, température moyenne.
 //              Open-Meteo calcule snowfall = (mm - pluie) x 0,7 : rapport FIXE, vérifié
 //              le 08/11/2026. Ces colonnes permettront de tester un rapport selon la
@@ -127,7 +128,7 @@ export function rapport(lignes, nJours = 10) {
   if (!jours.length) return 'Journal neige : pas encore de prévision à J-1.';
   const lendemain = (j) => new Date(Date.parse(`${j}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
   const f = (x) => (x == null ? '—' : x.cm.toFixed(1));
-  const out = ['Journal neige (cm) — prévu à J-1 | mesuré daté J | mesuré daté J+1'];
+  const out = ['Journal neige (cm) — prévu à J-1 par ICON | mesuré daté J | mesuré daté J+1'];
   for (const j of jours) {
     out.push(`  ${j}  ${f(prevVeille.get(j))} | ${f(mesure.get(j))} | ${f(mesure.get(lendemain(j)))}`);
   }

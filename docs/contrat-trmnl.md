@@ -131,8 +131,14 @@ L'écran grise les jours déjà passés au moment du rendu.
 ### `neige`
 
 Écrit par l'alerte neige annoncée (`data/neige-ecran.json`), joint au payload par
-`wind-alert` : un seul envoi vers TRMNL, un seul chiffre. Même modèle
-(`meteoswiss_icon_seamless`), même découpage et même horizon de 5 jours que l'alerte.
+`wind-alert` : un seul envoi vers TRMNL, un seul chiffre. Même prévision, même découpage et
+même horizon de 5 jours que l'alerte.
+
+**Depuis le 2026-12-19 (D-018), tous les chiffres de chute prévue** (`j0`, `j5`, `jours[].cm`,
+`episodes[].cm`, `episodes[].total`, `h.cm`, et `jours[].p` qui en dépend) **sont la moyenne simple
+d'ICON (`meteoswiss_icon_seamless`) et de MeteoSuisse Planachaux**, heure par heure, chacun converti
+D-005. Avant : ICON seul. `src` dit la source réelle ; ICON seul s'affiche, jamais de repli
+silencieux. Température, pluie, isotherme, rafales, soleil et `hmod` restent ceux d'ICON.
 
 | Champ | Type | Sens |
 |---|---|---|
@@ -142,6 +148,8 @@ L'écran grise les jours déjà passés au moment du rendu.
 | `jour` | `AAAA-MM-JJ` local | Date du run |
 | `jours` | tableau de `{ d, cm }` | Série prévue depuis le jour du run, en cm de neige selon la conversion D-005 (`snow-conversion.mjs`), la même que l'alerte. L'écran en tire « à venir 5 j » : reste d'aujourd'hui (heures pas finies de `h`) + jours suivants (D-013, depuis le 2026-12-13) |
 | `episodes` | tableau | Épisodes ouverts par ordre de priorité, mêmes champs que `episode`. L'écran prend le premier qui n'est pas fini au moment du rendu |
+| `src` | `moy`, `icon` ou `part` | Depuis le 2026-12-19 (D-018). Source des chutes à venir : moyenne des deux modèles, ICON seul (MeteoSuisse absent ou de plus de `MSL_AGE_MAX_H` h), ou moyenne sur une partie des jours seulement. Absent : fichier d'avant D-018, donc ICON |
+| `jours[].src` | `moy` ou `icon` | Depuis le 2026-12-19 (D-018). Source de ce jour-là : ICON seul si MeteoSuisse n'en couvre pas les 24 heures |
 | `j0` | cm, entier | Chute prévue le jour du run |
 | `j5` | cm, entier | Chute prévue sur les 5 jours, jour du run compris |
 | `episode` | objet ou null | Premier de `episodes`. Null : aucune chute à montrer |

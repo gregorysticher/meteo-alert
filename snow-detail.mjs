@@ -88,7 +88,9 @@ export function hauteurModele(data, maintenantMs) {
 // Étiquette Open-Meteo = fin de l'heure, en heure locale à décalage fixe
 // (utc_offset_seconds, le même pour toute la réponse).
 export const HEURES_DETAIL = 60;
-export function heuresDetail(data, maintenantMs, neigeHoraire, bornes, n = HEURES_DETAIL) {
+// cmH : neige heure par heure alignée sur hourly.time (moyenne des modèles, D-018) ; sans elle,
+// conversion des heures ICON.
+export function heuresDetail(data, maintenantMs, neigeHoraire, bornes, { n = HEURES_DETAIL, cmH = null } = {}) {
   const h = data?.hourly ?? {};
   const time = h.time ?? [];
   const decal = nb(data?.utc_offset_seconds) ? data.utc_offset_seconds : null;
@@ -101,7 +103,8 @@ export function heuresDetail(data, maintenantMs, neigeHoraire, bornes, n = HEURE
     const p = h.precipitation?.[i], T = h.temperature_2m?.[i];
     const r = (h.rain?.[i] ?? null) === null && (h.showers?.[i] ?? null) === null
       ? null : (h.rain?.[i] ?? 0) + (h.showers?.[i] ?? 0);
-    cm.push(nb(p) && nb(T) && p >= 0 ? Math.round(neigeHoraire(p, T, bornes) * 10) / 10 : null);
+    const v = cmH ? cmH[i] : nb(p) && nb(T) && p >= 0 ? neigeHoraire(p, T, bornes) : null;
+    cm.push(nb(v) ? Math.round(v * 10) / 10 : null);
     pl.push(nb(r) ? Math.round(r * 10) / 10 : null);
     t.push(nb(T) ? Math.round(T) : null);
   }

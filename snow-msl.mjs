@@ -1,6 +1,7 @@
-// snow-msl.mjs — journal en parallèle : neige prévue par MeteoSuisse à Planachaux (D-008,
-// Décision 1, Greg 24.11.2026). INFORMATION SEULEMENT : aucune alerte ni l'écran n'en
-// dépendent. Source informative au sens de D-007 (avertissement, rouge après 24 h de panne).
+// snow-msl.mjs — neige prévue par MeteoSuisse à Planachaux : journal (D-008, Décision 1, Greg
+// 24.11.2026) et, depuis D-018 (Greg 18.12.2026), moitié de la moyenne de l'alerte et de
+// l'écran (snow-moyenne.mjs). Sa panne n'arrête pas l'alerte, qui passe sur ICON seul : source
+// informative au sens de D-007 (avertissement, rouge après 24 h de panne).
 //
 // Source : prévisions locales MeteoSuisse (ogd-local-forecasting, la même API que l'alerte
 // vent), point station WNSPLA (Champéry / Planachaux, 1943 m, à 1,9 km de Les Collines).

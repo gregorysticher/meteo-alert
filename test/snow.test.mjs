@@ -235,9 +235,9 @@ test('annoncée : message parti -> journalisé pour le verdict QA (D-003)', () =
   const r = lancer('snow-forecast-alert.mjs', prev([0, 10, 7, 0, 0]), REEL, etatDe(1, 2, 12));
   assert.match(r.out, /ntfy → Neige revue à la hausse/);
   const [entete, ligne, ...reste] = r.alertes.trim().split('\n');
-  assert.equal(entete, 'envoye_le,type,debut,fin,annonce_cm,avant_cm,echeance_j,seuil_cm');
+  assert.equal(entete, 'envoye_le,type,debut,fin,annonce_cm,avant_cm,echeance_j,seuil_cm,source');
   assert.deepEqual(reste, []);
-  assert.match(ligne, new RegExp(`^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\dZ,hausse,${jourLocal(1)},${jourLocal(2)},17,12,1,10$`));
+  assert.match(ligne, new RegExp(`^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\dZ,hausse,${jourLocal(1)},${jourLocal(2)},17,12,1,10,icon$`));
 });
 test('annoncée : retenu par le silence, ntfy en panne ou seuil forcé -> rien au journal QA', () => {
   const nuit = lancer('snow-forecast-alert.mjs', prev([0, 10, 7, 0, 0]),
@@ -255,7 +255,7 @@ test('annoncée : retenu par le silence, ntfy en panne ou seuil forcé -> rien a
 test('annoncée : annulation journalisée avec la plage annulée', () => {
   const r = lancer('snow-forecast-alert.mjs', prev([0, 0, 0, 0, 0]), REEL, etatDe(1, 2, 30));
   assert.match(r.out, /ntfy → Annulé/);
-  assert.match(r.alertes, new RegExp(`,annule,${jourLocal(1)},${jourLocal(2)},0,30,1,10\n$`));
+  assert.match(r.alertes, new RegExp(`,annule,${jourLocal(1)},${jourLocal(2)},0,30,1,10,icon\n$`));
 });
 test('annoncée : silence actif mais de jour -> envoyé', () => {
   const r = lancer('snow-forecast-alert.mjs', prev([0, 10, 7, 0, 0]),
@@ -716,7 +716,8 @@ test(`annoncée (D-008) : journal msl, msl7 et icon7 écrits, information seulem
   const jourLocal = (d = 0) => jourLocalA(d, base);
   const r = lancer('snow-forecast-alert.mjs', prev([0, 7, 5, 0, 0], 'mm', [], base), { ...REEL, HORLOGE_TEST: t });
   assert.equal(r.code, 0, r.out);
-  assert.doesNotMatch(r.out, /AVERTISSEMENT/);
+  // Seul avertissement admis : run simulé vieux, ou réponse simulée sans décalage (D-018).
+  assert.doesNotMatch(r.out, /AVERTISSEMENT (?!MeteoSuisse Planachaux : (MeteoSuisse périmé|décalage))/);
   const lignes = r.journal.trim().split('\n').slice(1).map((l) => l.split(','));
   const de = (m) => lignes.filter((l) => l[5] === m);
   // 1 mm/h à −6 °C à 1943 m, soit −6,51 °C à 2022 m : toute la précipitation en neige.
@@ -741,10 +742,10 @@ test(`annoncée (D-008) : journal msl, msl7 et icon7 écrits, information seulem
 test('annoncée (D-008) : MeteoSuisse en panne -> avertissement, vert, alerte partie, rien de msl', () => {
   const r = lancer('snow-forecast-alert.mjs', prev([0, 7, 5, 0, 0]), { ...REEL, MOCK_MSL: 'panne' });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /AVERTISSEMENT MeteoSuisse Planachaux \(journal\) : STAC : HTTP 503/);
+  assert.match(r.out, /AVERTISSEMENT MeteoSuisse Planachaux : STAC : HTTP 503/);
   assert.match(r.out, /ntfy → Neige annoncée/);
   assert.doesNotMatch(r.journal, /,msl/);
-  assert.ok(r.sources[0]['MeteoSuisse Planachaux (journal)']);
+  assert.ok(r.sources[0]['MeteoSuisse Planachaux']);
 });
 
 test('annoncée (D-008) : DRY_RUN -> MeteoSuisse lu et affiché, rien écrit', () => {
@@ -986,3 +987,91 @@ test('D-010 : relance encore attendue gardée ; inscription illisible -> rouge',
   assert.match(r.texte, /Inscription de relance illisible/);
   assert.equal(r.insc, null);
 }));
+
+// ---- D-018 : moyenne ICON + MeteoSuisse ------------------------------------------------
+
+// Magasin MeteoSuisse couvrant les 5 jours de prev() : cmJour[i] cm le jour i, à midi, à −5 °C.
+const magasin = (cmJour, ageH = 2) => {
+  const h0 = Date.parse(`${jourLocal(0)}T00:00:00Z`) / 1000 - 3600 - 3600;   // étiquette 00:00 locale (+1 h)
+  const mm = Array(24 * 5).fill(0);
+  cmJour.forEach((v, i) => { mm[i * 24 + 12] = v / rapportTemperature(-5); });
+  return { 'data/msl-heures.json': JSON.stringify({ h0, mm, t: mm.map(() => -5),
+    run: new Date(Date.now() - ageH * 36e5).toISOString().slice(0, 13).replace(/[-T]/g, '') + '00' }) };
+};
+const prevH = (neige) => { const m = prev(neige); m.body.utc_offset_seconds = 3600; return m; };
+const SANS_RESEAU = { ...REEL, MOCK_MSL: 'panne' };   // le run MeteoSuisse vient du magasin
+
+test('annoncée (D-018) : alerte, écran et journal sur la moyenne', () => {
+  const r = lancer('snow-forecast-alert.mjs', prevH([0, 20, 10, 0, 0]), SANS_RESEAU, null, magasin([0, 10, 4, 0, 0]));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Source : moyenne ICON \+ MeteoSuisse/);
+  assert.equal(JSON.parse(r.etat).episodes[0].total, 22);
+  assert.equal(JSON.parse(r.etat).episodes[0].src, 'moy');
+  assert.equal(r.ecran.episode.cm, 22);
+  assert.equal(r.ecran.src, 'moy');
+  assert.deepEqual(r.ecran.jours.slice(1, 3).map((x) => [x.cm, x.src]), [[15, 'moy'], [7, 'moy']]);
+  const h = r.ecran.h;
+  const dans = (d) => h.cm.filter((_, i) => new Date((h.h0 + (i + 1) * 3600 + 3600) * 1000).toISOString().slice(0, 10) === d)
+    .reduce((a, b) => a + b, 0);
+  assert.equal(dans(jourLocal(1)), 15, 'heures = moyenne aussi');
+  assert.match(r.journal, new RegExp(`prev,${jourLocal(1)},20,1,icon,`));
+  assert.match(r.journal, new RegExp(`prev,${jourLocal(1)},15,1,moy,`));
+  assert.match(r.journal, /,moy7,/);
+  assert.match(r.alertes, /,moy\n$/);
+  assert.doesNotMatch(r.out, /ICON seul : prévision/);
+});
+
+test('annoncée (D-018) : ICON seul dépasse le seuil, pas la moyenne -> pas d\'alerte', () => {
+  const r = lancer('snow-forecast-alert.mjs', prevH([0, 12, 0, 0, 0]), SANS_RESEAU, null, magasin([0, 2, 0, 0, 0]));
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /ntfy →/);
+});
+
+test('annoncée (D-018) : basculement en cours d\'épisode -> aucun message, référence recalée ; puis vraie baisse', () => {
+  const r = lancer('snow-forecast-alert.mjs', prevH([0, 20, 10, 0, 0]), SANS_RESEAU, etatDe(1, 2, 30), magasin([0, 4, 2, 0, 0]));
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /ntfy →/);
+  assert.match(r.out, /Changement de source, pas de message : .*30 cm → référence 18 cm en moyenne/);
+  const [e] = JSON.parse(r.etat).episodes;
+  assert.deepEqual([e.total, e.recale, e.src], [18, 30, 'moy']);
+  assert.equal(r.ecran.episode.cm, 18);
+  // ICON 30 -> 20, moyenne 18 -> 12 : 12 est aussi sous les 30 annoncés.
+  const b = lancer('snow-forecast-alert.mjs', prevH([0, 12, 8, 0, 0]), SANS_RESEAU, r.etat, magasin([0, 2, 2, 0, 0]));
+  assert.match(b.out, /ntfy → Neige revue à la baisse/);
+  assert.match(b.out, /\[baisse\] 12 cm cumulés \(18 cm en moyenne des deux modèles avant, 30 cm annoncés/);
+  assert.equal(JSON.parse(b.etat).episodes[0].recale, undefined, 'annoncé à nouveau : plus de recalage');
+  assert.match(b.alertes, /,12,30,1,10,moy\n$/);
+});
+
+test('annoncée (D-018) : MeteoSuisse périmé -> ICON seul, dit à l\'écran et dans le message ; épisode suivi intact', () => {
+  const r = lancer('snow-forecast-alert.mjs', prevH([0, 20, 10, 0, 0]), SANS_RESEAU, null, magasin([0, 0, 0, 0, 0], 20));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /Source : ICON seul — MeteoSuisse périmé \(run de 2\d h\)/);
+  assert.match(r.out, /ntfy → Neige annoncée/);
+  assert.equal(r.ecran.src, 'icon');
+  assert.equal(r.ecran.episode.cm, 30);
+  assert.doesNotMatch(r.journal, /,moy/);
+  const e = JSON.parse(etatDe(1, 2, 15)).episodes[0];
+  const suivi = JSON.stringify({ episodes: [{ ...e, src: 'moy', icon: { ...e, total: 30 } }] });
+  const s = lancer('snow-forecast-alert.mjs', prevH([0, 20, 10, 0, 0]), SANS_RESEAU, suivi, magasin([0, 0, 0, 0, 0], 20));
+  assert.doesNotMatch(s.out, /ntfy →/, 'pas de fausse hausse 15 -> 30');
+  assert.equal(s.etat, suivi);
+  const vraie = lancer('snow-forecast-alert.mjs', prevH([0, 50, 30, 0, 0]), SANS_RESEAU, suivi, magasin([0, 0, 0, 0, 0], 73));
+  assert.match(vraie.out, /ntfy → Neige revue à la hausse/, 'panne de 73 h : la vraie hausse part');
+  assert.match(vraie.out, /\[hausse\] 80 cm cumulés \(15 cm à la dernière alerte\)/);
+});
+
+test('annoncée (D-018) : MeteoSuisse répond mais avec un vieux run -> avertissement, suivi pour l\'escalade', () => {
+  const r = lancer('snow-forecast-alert.mjs', prevH([0, 20, 10, 0, 0]), { ...REEL, MOCK_MSL: 'ok' }, null, magasin([0, 0, 0, 0, 0], 30));
+  assert.match(r.out, /AVERTISSEMENT MeteoSuisse Planachaux : /);
+  assert.ok(r.sources[0]['MeteoSuisse Planachaux'], 'panne suivie : rouge après 24 h');
+  assert.equal(r.ecran.src, 'icon');
+});
+
+test('annoncée (D-018) : magasin illisible -> avertissement, ICON seul, alerte partie', () => {
+  const r = lancer('snow-forecast-alert.mjs', prevH([0, 20, 10, 0, 0]), SANS_RESEAU, null, { 'data/msl-heures.json': '{"x":1}' });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /AVERTISSEMENT magasin MeteoSuisse/);
+  assert.match(r.out, /ICON seul — MeteoSuisse absent/);
+  assert.match(r.out, /ntfy → Neige annoncée/);
+});

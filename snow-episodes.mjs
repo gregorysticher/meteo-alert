@@ -35,6 +35,20 @@
 // courant est la somme des épisodes qui chevauchent cette plage : si la prévision
 // scinde l'épisode, ou si une seconde chute arrive dans la plage, tout compte.
 //
+// SOURCE (D-018, Greg 18.12.2026) : la prévision est la moyenne ICON + MeteoSuisse, ou ICON
+// seul si MeteoSuisse manque. `src` (opts et enregistrement ; absent = 'icon', états d'avant
+// D-018) dit laquelle. Un changement de source n'est pas un changement de prévision. Chaque
+// enregistrement garde donc aussi `icon`, la référence d'ICON à la dernière alerte : quand la
+// source diffère, on compare ICON à ICON (opts.icon), avec les paliers habituels.
+//   ICON n'a pas bougé d'un palier : aucun message. Vers la moyenne, l'enregistrement est recalé
+//     (plage et cumul de la moyenne) et `recale` garde le cumul annoncé ; vers ICON seul
+//     (MeteoSuisse en panne), il ne change pas ;
+//   ICON a bougé : le message part, avec le chiffre de la source du run, s'il va dans le même
+//     sens par rapport au chiffre annoncé.
+// Tant que `recale` est là, une hausse ou une baisse doit aussi franchir le palier par rapport
+// au chiffre annoncé (jamais « hausse » vers un chiffre plus bas que le dernier message), et une
+// annulation demande qu'ICON soit tombé aussi.
+//
 // Les épisodes viennent d'une série qui inclut les jours passés (past_days) :
 // sans eux, le cumul baisserait tout seul à mesure que l'épisode avance.
 
@@ -95,13 +109,32 @@ const arrondi = (x) => Math.round(x * 10) / 10;
 // `horizon` et `cmHorizon` (D-004) : dernier jour de la série au moment de l'alerte et
 // neige de l'épisode ce jour-là. Un run du même jour retire cette valeur de la référence,
 // pour comparer les mêmes jours.
-const reference = (e, horizon) => ({
+const reference = (e, horizon, src) => ({
   debut: e.debut,
   fin: e.fin,
   total: arrondi(e.total),
   duree: duree(e),
   annule: false,
   ...(horizon ? { horizon, cmHorizon: arrondi(somme(e.jours.filter((j) => j.d === horizon))) } : {}),
+  ...(src ? { src } : {}),
+});
+
+// Référence ICON d'un enregistrement (D-018). Sans elle, il vient d'ICON seul : c'est lui-même.
+const refIcon = (r) => {
+  const { debut, fin, total, duree: n, horizon, cmHorizon } = r.icon ?? r;
+  return { debut, fin, total, duree: n, annule: r.annule, ...(horizon ? { horizon, cmHorizon } : {}) };
+};
+// Référence ICON du run sur la plage p ; sans épisode ICON : 0 cm sur cette plage.
+function iconActuel(icon, p, horizon) {
+  const a = agreger(icon.filter((e) => chevauche(e, p)));
+  return a ? reference(a, horizon) : { debut: p.debut, fin: p.fin, total: 0, duree: duree(p), annule: false };
+}
+
+// Enregistrement recalé sur la moyenne (D-018). Sans épisode dans la nouvelle série : 0 cm sur
+// la même plage.
+const recaler = (r, c, horizon, src) => ({
+  ...(c ? reference(c, horizon, src) : { debut: r.debut, fin: r.fin, total: 0, duree: r.duree, annule: false, src }),
+  recale: r.recale ?? r.total, icon: refIcon(r),
 });
 
 // eps : tous les épisodes de la série, y compris ceux déjà finis.
@@ -109,6 +142,8 @@ const reference = (e, horizon) => ({
 //   hausseRel fraction du cumul de la dernière alerte (0,3 = 30 %), 0 = pas absolu
 //   horizon   dernier jour de la série du modèle (AAAA-MM-JJ) : exclu des décisions,
 //            sauf de l'annulation (D-002, D-004)
+//   src      source de la série : 'moy' | 'icon' (D-018) ; absent : pas de suivi de source
+//   icon     épisodes de la série ICON seule, pour comparer ICON à ICON (D-018)
 //   memoire  jours de passé dans la série : un épisode reste suivi tant que ses
 //            jours y figurent, sinon il reviendrait comme une « nouvelle »
 //   inconnus Set des dates sans valeur exploitable : pas d'annulation à l'aveugle
@@ -119,16 +154,29 @@ const reference = (e, horizon) => ({
 // Si l'envoi échoue, l'appelant garde `record` : l'alerte repart au run suivant.
 export function decider(eps, records, opts) {
   const { jour, seuil, hausse, hausseRel = 0, marge = 0, prolongeMin = 0, memoire = 0,
-    inconnus = new Set(), horizon } = opts;
+    inconnus = new Set(), horizon, src, icon } = opts;
   const minAVenir = Math.min(hausse, seuil);
   // Une nouvelle se juge sans le dernier jour de l'horizon.
   const sansHorizon = (e) => {
     const jours = (e?.jours ?? []).filter((j) => j.d !== horizon);
     return { total: jours.reduce((a, j) => a + j.v, 0), venir: aVenir({ jours }, jour) };
   };
+  // État après un message : la référence, et celle d'ICON au même moment (D-018).
+  const nouvelEtat = (e) => ({ ...reference(e, horizon, src),
+    ...(src === 'moy' && icon ? { icon: iconActuel(icon, e, horizon) } : {}) });
+  const pasDe = (total) => Math.max(hausse, hausseRel * total);
+  // Palier franchi par rapport au chiffre du dernier message, dans le sens du type.
+  const sens = (type, total, annonce) => (type === 'hausse' ? total >= annonce + pasDe(annonce)
+    : type === 'baisse' ? total <= annonce - pasDe(annonce) : total > annonce - pasDe(annonce));
   const nouvelleOk = (e) => {
     const s = sansHorizon(e);
     return s.total >= seuil && s.venir >= minAVenir;
+  };
+  // Ce que dirait l'alerte sur ICON seul, contre la référence ICON `ref` (D-018).
+  const typeIcon = (ref) => {
+    const t = decider(icon, [ref], { ...opts, src: undefined, icon: undefined })
+      .find((d) => d.record === ref)?.type ?? null;
+    return t === 'decale' ? 'annule' : t;
   };
   const decisions = [];
   const lies = new Set();
@@ -137,7 +185,10 @@ export function decider(eps, records, opts) {
     const touches = eps.filter((e) => chevauche(e, r));
     // Deux épisodes alertés que la prévision a fusionnés : un seul suivi.
     if (touches.some((e) => lies.has(e))) {
-      decisions.push({ type: null, episode: null, record: r, apres: null });
+      // Fusionnés par la seule série d'une autre source (D-018) : les deux suivis restent, sinon
+      // le second repartirait en « nouvelle » au retour de la moyenne.
+      const garde = src && (r.src ?? 'icon') !== src && r.fin >= reculer(jour, memoire);
+      decisions.push({ type: null, episode: null, record: r, apres: garde ? r : null });
       continue;
     }
     touches.forEach((e) => lies.add(e));
@@ -145,7 +196,8 @@ export function decider(eps, records, opts) {
     const tombe = (c?.jours ?? []).filter((j) => j.d < jour).reduce((a, j) => a + j.v, 0);
     const effondre = (c?.total ?? 0) < seuil - marge;
     const finDeMemoire = r.fin < reculer(jour, memoire);
-    const pas = Math.max(hausse, hausseRel * r.total);
+    const pas = pasDe(r.total);
+    const annonce = r.recale ?? r.total;
     // Ni annulation ni baisse à l'aveugle : épisode en cours, début encore dans la série,
     // aucune valeur inconnue sur la plage annoncée.
     const jugeable = r.fin >= jour && r.debut >= reculer(jour, memoire) &&
@@ -163,14 +215,49 @@ export function decider(eps, records, opts) {
     // Même horizon et plage finissant ce jour-là : la durée de référence l'exclut aussi.
     const rDuree = r.duree - (horizon && r.horizon === horizon && r.fin === horizon ? 1 : 0);
 
+    // Source différente de celle de l'enregistrement (D-018) : rien n'est comparable.
+    // ICON contre ICON, mêmes règles ; le message porte le chiffre de la source du run.
+    if (src && icon && (r.src ?? 'icon') !== src) {
+      const ref = refIcon(r);
+      let t = typeIcon(ref);
+      // ICON a vraiment baissé : le chiffre du run dit si c'est une baisse ou une annulation.
+      if (t === 'annule' || t === 'baisse') t = effondre ? 'annule' : 'baisse';
+      if (r.annule) {
+        // Annulé sur la moyenne puis ICON seul : ICON pouvait déjà être au-dessus du seuil.
+        t = c && nouvelleOk(c) && (src === 'moy' || c.total >= ref.total + pasDe(ref.total)) ? 'nouvelle' : null;
+      } else if (t === 'annule') {
+        // ICON déjà sous le seuil à l'annonce, ou nouvelle source au-dessus : rien de nouveau.
+        if (ref.total < seuil - marge || !effondre || tombe >= hausse) t = null;
+      } else if (t && (!c || effondre || !sens(t, c.total, annonce))) t = null;
+      else if (t === 'prolonge' && duree(c) <= r.duree) t = null;
+
+      const trou = [...inconnus].some((d) => d >= r.debut && d <= r.fin);
+      const apres = t === 'annule' ? { ...r, annule: true, icon: iconActuel(icon, r, horizon), ...(src === 'moy' ? { src } : {}) }
+        : t ? nouvelEtat(c)
+          : finDeMemoire ? null
+            : src !== 'moy' || trou ? r
+              : r.annule ? { ...r, src, icon: ref }
+                : recaler(r, c, horizon, src);
+      decisions.push({ type: t, episode: c, record: r, apres });
+      continue;
+    }
+    // Recalé (D-018) : le chiffre de référence n'a pas été annoncé. Pas d'annulation tant
+    // qu'ICON n'a pas baissé d'un palier (le seul changement de source suffirait), et une
+    // révision d'ICON contre le dernier message compte aussi (neige entrée le dernier jour de
+    // l'horizon au run du basculement, par exemple).
+    const ti = r.recale != null && icon ? typeIcon(refIcon(r)) : null;
+    const iconTient = r.recale != null && icon && ti !== 'annule' && ti !== 'baisse';
+
     let type = null;
     if (r.annule) {
       if (c && nouvelleOk(c)) type = 'nouvelle';
-    } else if (effondre && tombe < hausse && jugeable) {
+    } else if (effondre && tombe < hausse && jugeable && !iconTient) {
       type = 'annule';
-    } else if (c && !effondre && jugeable && sTotal <= base - pas && c.total <= r.total - pas) {
+    } else if (c && !effondre && jugeable && sTotal <= base - pas && c.total <= r.total - pas &&
+        (r.recale == null || sens('baisse', c.total, annonce))) {
       type = 'baisse';
-    } else if (c && sTotal >= base + pas && c.total >= r.total + pas && sVenir >= hausse) {
+    } else if (c && sTotal >= base + pas && c.total >= r.total + pas && sVenir >= hausse &&
+        (r.recale == null || sens('hausse', c.total, annonce))) {
       type = 'hausse';
     } else if (c && !effondre && sTotal > base - pas && c.total > r.total - pas &&
         sDuree > rDuree) {
@@ -180,10 +267,16 @@ export function decider(eps, records, opts) {
       if (somme(ajoutes) >= prolongeMin && ajoutes.length) type = 'prolonge';
     }
 
+    if (!type && !r.annule && c && !effondre && jugeable && ['hausse', 'baisse', 'annule'].includes(ti)) {
+      const x = ti === 'annule' ? 'baisse' : ti;
+      if (sens(x, c.total, annonce)) type = x;
+    }
+
     if (type === 'annule') {
-      decisions.push({ type, episode: c, record: r, apres: { ...r, annule: true } });
+      decisions.push({ type, episode: c, record: r,
+        apres: { ...r, annule: true, ...(src && icon ? { icon: iconActuel(icon, r, horizon) } : {}) } });
     } else if (type) {
-      decisions.push({ type, episode: c, record: r, apres: reference(c, horizon) });
+      decisions.push({ type, episode: c, record: r, apres: nouvelEtat(c) });
     } else {
       decisions.push({ type: null, episode: c, record: r, apres: finDeMemoire ? null : r });
     }
@@ -191,7 +284,7 @@ export function decider(eps, records, opts) {
 
   for (const e of eps) {
     if (lies.has(e) || !nouvelleOk(e)) continue;
-    decisions.push({ type: 'nouvelle', episode: e, record: null, apres: reference(e, horizon) });
+    decisions.push({ type: 'nouvelle', episode: e, record: null, apres: nouvelEtat(e) });
   }
 
   // Annonce déplacée sans chevauchement : un seul message plutôt que

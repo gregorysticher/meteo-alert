@@ -68,7 +68,7 @@ jobs:
       # Chemins d'échec (API refusée, muette, vide) sur fetch simulé :
       # un test en échec bloque le run, il apparaît en rouge.
       - name: Tests
-        run: node --test test/gravite.test.mjs test/snow.test.mjs test/snow-conversion.test.mjs test/snow-detail.test.mjs test/snow-episodes.test.mjs test/reseau.test.mjs test/silence.test.mjs test/snow-verdict.test.mjs test/snow-msl.test.mjs test/relance.test.mjs
+        run: node --test test/gravite.test.mjs test/snow.test.mjs test/snow-conversion.test.mjs test/snow-detail.test.mjs test/snow-episodes.test.mjs test/reseau.test.mjs test/silence.test.mjs test/snow-verdict.test.mjs test/snow-msl.test.mjs test/snow-moyenne.test.mjs test/relance.test.mjs
 
       # continue-on-error (D-009) : la couleur finale se décide à l'étape « Verdict » (fin
       # du job). Un échec de cette étape reste rouge, sauf refus d'Open-Meteo seul avec
@@ -90,6 +90,8 @@ jobs:
           MARGE_CM: ${{ vars.MARGE_ANNUL_NEIGE_CM }}
           PROLONGE_MIN_CM: ${{ vars.PROLONGE_MIN_NEIGE_CM }}
           AFFICHAGE_CM: ${{ vars.AFFICHAGE_NEIGE_CM }}
+          # Moyenne ICON + MeteoSuisse (D-018) : au-delà, ICON seul. Vide = 12 h.
+          MSL_AGE_MAX_H: ${{ vars.MSL_AGE_MAX_H }}
           # Conversion pluie-neige (D-005) : vide = défauts du script, −5 / +5 °C.
           TEMP_NEIGE_C: ${{ vars.TEMP_NEIGE_C }}
           TEMP_PLUIE_C: ${{ vars.TEMP_PLUIE_C }}
@@ -159,7 +161,7 @@ jobs:
           git config --global user.name "snow-alert-bot"
           git config --global user.email "snow-alert-bot@users.noreply.github.com"
           # Un par un : un git add avec un chemin absent n'ajoute RIEN.
-          for f in snow-forecast-alerted.json data/neige.csv data/neige-ecran.json data/alertes-neige.csv data/sources-neige-annoncee.json; do
+          for f in snow-forecast-alerted.json data/neige.csv data/neige-ecran.json data/alertes-neige.csv data/msl-heures.json data/sources-neige-annoncee.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           # Inscription de relance (D-010) : écrite ou effacée ; git add enregistre aussi l'effacement.
