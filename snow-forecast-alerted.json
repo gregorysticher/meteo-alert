@@ -3,21 +3,41 @@
     {
       "debut": "2026-12-09",
       "fin": "2026-12-12",
-      "total": 46.5,
+      "total": 0,
       "duree": 4,
       "annule": false,
-      "horizon": "2026-12-12",
-      "cmHorizon": 1.5
+      "src": "moy",
+      "recale": 46.5,
+      "icon": {
+        "debut": "2026-12-09",
+        "fin": "2026-12-12",
+        "total": 46.5,
+        "duree": 4,
+        "annule": false,
+        "horizon": "2026-12-12",
+        "cmHorizon": 1.5
+      }
     },
     {
       "debut": "2026-12-19",
       "fin": "2026-12-22",
-      "total": 75.2,
+      "total": 44,
       "duree": 4,
       "annule": false,
       "horizon": "2026-12-23",
-      "cmHorizon": 0
+      "cmHorizon": 0,
+      "src": "moy",
+      "recale": 75.2,
+      "icon": {
+        "debut": "2026-12-19",
+        "fin": "2026-12-22",
+        "total": 75.2,
+        "duree": 4,
+        "annule": false,
+        "horizon": "2026-12-23",
+        "cmHorizon": 0
+      }
     }
   ],
-  "updatedAt": "2026-12-19T08:03:47.104Z"
+  "updatedAt": "2026-12-19T11:38:33.736Z"
 }
