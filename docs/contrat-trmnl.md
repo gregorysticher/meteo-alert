@@ -137,8 +137,8 @@ même horizon de 5 jours que l'alerte.
 **Depuis le 2026-12-19 (D-018), tous les chiffres de chute prévue** (`j0`, `j5`, `jours[].cm`,
 `episodes[].cm`, `episodes[].total`, `h.cm`, et `jours[].p` qui en dépend) **sont la moyenne simple
 d'ICON (`meteoswiss_icon_seamless`) et de MeteoSuisse Planachaux**, heure par heure, chacun converti
-D-005. Avant : ICON seul. `src` dit la source réelle ; ICON seul s'affiche, jamais de repli
-silencieux. Température, pluie, isotherme, rafales, soleil et `hmod` restent ceux d'ICON.
+D-005. Avant : ICON seul. `src` dit la source réelle ; le markup doit montrer ICON seul, jamais de repli
+silencieux (mention pas encore en place au 2026-12-19). Température, pluie, isotherme, rafales, soleil et `hmod` restent ceux d'ICON.
 
 | Champ | Type | Sens |
 |---|---|---|
