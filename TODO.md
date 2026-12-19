@@ -34,7 +34,7 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
       premier tableau « ICON contre MeteoSuisse » (17h47) vérifiés, bons.
 - [ ] Neige fraîche, API SLF injoignable (UND_ERR_CONNECT_TIMEOUT) : 5 runs rouges du 1er au 19.12, et aucun
       second essai n'a jamais réussi. Les 5 étaient sur les régions de runner us-west-2 (4 sur 8) et
-      us-east-1 (1 sur 5) ; 0 sur 71 ailleurs. Attendre sur la même machine ne sert donc à rien :
+      us-east-1 (1 sur 5) ; 0 sur 67 ailleurs. Attendre sur la même machine ne sert donc à rien :
       relancer dans un nouveau run (comme `relance.mjs`). Proposé à Greg le 2026-12-19.
 - [ ] D-018 : mention de la source (`N.src`) dans le markup du DASHBOARD et rendu avant/après, dès
       que Greg est reconnecté à TRMNL ; passer ensuite la demande à FAITE.
