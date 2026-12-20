@@ -3,23 +3,22 @@
     {
       "debut": "2026-12-19",
       "fin": "2026-12-22",
-      "total": 44,
+      "total": 33.2,
       "duree": 4,
       "annule": false,
-      "horizon": "2026-12-23",
+      "horizon": "2026-12-24",
       "cmHorizon": 0,
       "src": "moy",
-      "recale": 75.2,
       "icon": {
         "debut": "2026-12-19",
         "fin": "2026-12-22",
-        "total": 75.2,
+        "total": 36.6,
         "duree": 4,
         "annule": false,
-        "horizon": "2026-12-23",
+        "horizon": "2026-12-24",
         "cmHorizon": 0
       }
     }
   ],
-  "updatedAt": "2026-12-20T04:24:23.287Z"
+  "updatedAt": "2026-12-20T08:03:55.606Z"
 }
