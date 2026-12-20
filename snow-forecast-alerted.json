@@ -1,24 +1,6 @@
 {
   "episodes": [
     {
-      "debut": "2026-12-09",
-      "fin": "2026-12-12",
-      "total": 0,
-      "duree": 4,
-      "annule": false,
-      "src": "moy",
-      "recale": 46.5,
-      "icon": {
-        "debut": "2026-12-09",
-        "fin": "2026-12-12",
-        "total": 46.5,
-        "duree": 4,
-        "annule": false,
-        "horizon": "2026-12-12",
-        "cmHorizon": 1.5
-      }
-    },
-    {
       "debut": "2026-12-19",
       "fin": "2026-12-22",
       "total": 44,
@@ -39,5 +21,5 @@
       }
     }
   ],
-  "updatedAt": "2026-12-19T11:38:33.736Z"
+  "updatedAt": "2026-12-20T04:24:23.287Z"
 }
