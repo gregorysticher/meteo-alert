@@ -866,3 +866,69 @@ Ensuite D-018 peut passer en FAITE.
 2. **Aucun message de correction** pour 75 → 44 cm. Règle de basculement inchangée.
 
 D-018 est passée en FAITE.
+
+---
+
+## D-020 — Écran : les mesures Netatmo passent par Homey ; suites de l'incident TRMNL du 21.12
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — mercredi 23.12.2026, 18h55
+**Décidé par :** Greg, 23.12.2026 (option A, partie 2)
+
+**Repo public : aucune adresse de webhook ni clé ici, ni dans un commit, ni dans un log.**
+
+### 1. Contexte : ce qui s'est passé, déjà réparé
+
+- **21.12 au soir** : TRMNL a été piraté. Par précaution, TRMNL a changé les adresses des trois
+  webhooks (471074 « Détail vent et neige », 564658 « Maison », 394232 « Météo Carouge ») et
+  supprimé la clé MCP du plugin 396948 « Netatmo Data 2 ». Effets : `wind-alert` rouge (404),
+  watchdog rouge (401), badges « PÉRIMÉ ». Les alertes sur le téléphone partaient toujours.
+- **22.12, 23h35–0h00** : Greg a remis les nouvelles valeurs (secret `TRMNL_WEBHOOK_URL`, les
+  deux flows Homey, secret `TRMNL_MCP_API_KEY` de `trmnl-watchdog`). Vérifié : `wind-alert` et
+  watchdog verts, plus aucun badge.
+- **23.12, 8h28** : panne différente. L'API Netatmo a répondu 503 à TRMNL ; l'écran a affiché
+  « HORS LIGNE » et des tirets de 8h30 à 8h45, puis s'est rétabli seul au passage suivant. Homey
+  avait encore les mesures au même moment. Les rendus de 1h30 et 4h00, plus légers, font penser
+  à la même panne (hypothèse, non vérifiée).
+
+### 2. Décision : Homey envoie toutes les mesures
+
+Aujourd'hui TRMNL interroge Netatmo lui-même, et une seule erreur remplace les mesures par des
+tirets pendant 15 min. Ce qu'on te demande :
+
+- Étendre le flow Homey « Température moyenne maison → TRMNL » (ou un flow voisin, à toi de
+  voir) pour envoyer aussi au plugin « Maison » :
+  - station du salon : température, humidité, CO₂, pression ;
+  - module extérieur : température, humidité ;
+  - la moyenne maison, inchangée.
+- Le DASHBOARD lit ces valeurs à la place de « Netatmo Data 2 ». Même présentation, mêmes seuils
+  (CO₂ à 850 ppm compris).
+- **Âge de la mesure, pas de l'envoi.** Homey garde la dernière valeur quand Netatmo ne répond
+  plus : dater l'envoi ferait passer une vieille mesure pour fraîche. Trouve comment Homey
+  expose l'heure de la dernière mise à jour, ou dis-le si ce n'est pas possible.
+- Une lecture en échec laisse la dernière valeur à l'écran, avec le badge « PÉRIMÉ » passé un
+  délai. Pas de tirets pour une erreur passagère.
+- À recréer, car Netatmo les fournissait : min/max du jour (intérieur, extérieur) et flèche de
+  tendance de la pression. Propose la méthode la plus simple.
+- Garder un signal quand le module extérieur est vraiment injoignable (pile, portée).
+
+**Transition :** laisser « Netatmo Data 2 » et `trmnl-watchdog` en place quelques jours et
+comparer les deux circuits. Ne rien supprimer ni désactiver sans l'accord de Greg.
+
+### 3. À contrôler
+
+- La clé MCP TRMNL utilisée sur le PC de Greg (Claude Code, scripts, `read-markup.mjs`) : est-ce
+  celle qui a été supprimée le 21.12 ? Si oui, Greg en crée une nouvelle et la saisit lui-même.
+- Noter dans ta doc la procédure à suivre si TRMNL change encore ses adresses : quel plugin,
+  quel secret ou flow. Piège rencontré : l'adresse de « Maison » collée par erreur dans le flow
+  « Météo Carouge ». Vérifier que les adresses sont différentes, sans les afficher.
+
+### Retour attendu
+
+1. Avant de coder : méthode pour l'âge des mesures, les min/max et la tendance, et ce qui ne
+   serait pas faisable avec Homey.
+2. Rendu avant/après pour Greg, y compris le cas « mesure périmée ».
+3. Après quelques jours : écarts entre les deux circuits, et ta recommandation pour arrêter
+   « Netatmo Data 2 » et le watchdog.
+
+### Réponse
