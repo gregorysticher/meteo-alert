@@ -333,6 +333,28 @@ Voir [`TODO.md`](TODO.md).
 4. « Save Changes », puis vérifier le commit `trmnl-sync[bot]` dans
    `trmnl-markup`.
 
+### Si TRMNL change ses adresses ou ses clés (incident du 21.12.2026, D-020)
+
+Chaque adresse ou clé n'est qu'à un seul endroit. Greg les remet lui-même ; aucune ne va dans ce
+dépôt public, ni dans un commit ni dans un log.
+
+| Plugin TRMNL | Ce qui change | Où le remettre |
+|---|---|---|
+| Détail vent et neige (471074) | Adresse du webhook | Secret `TRMNL_WEBHOOK_URL` de `meteo-alert` |
+| Maison (564658) | Adresse du webhook | Homey, flow « Température moyenne maison → TRMNL », carte HTTP |
+| Météo Carouge (394232) | Adresse du webhook | Homey, flow « Météo Carouge → TRMNL », carte HTTP POST |
+| Netatmo Data 2 (396948) | Clé MCP du plugin | Secret `TRMNL_MCP_API_KEY` de `trmnl-watchdog` |
+| DASHBOARD (392375) | Clé MCP du plugin | Secret `TRMNL_MCP_API_KEY_MYPLUGIN` de `trmnl-markup` (`read-markup.mjs`, lecture seule) |
+
+Contrôles ensuite :
+
+- `gh workflow run wind-alert.yml` (essai à blanc) : la ligne TRMNL doit dire HTTP 200.
+- Dans chaque flow Homey : lancer le flow, puis lire sa variable ou la *Timeline* du plugin.
+- Piège du 22.12 : l'adresse de « Maison » collée dans le flow « Météo Carouge ». Vérifier que les
+  deux cartes HTTP visent des adresses différentes (comparer la fin, sans la noter ici).
+- `trmnl-watchdog` (lancer le workflow) et `read-markup.yml` (`trmnl-markup`) : verts.
+- Écran : plus aucun badge PÉRIMÉ au rendu suivant.
+
 ### Pièges connus
 
 - Plugin TRMNL en erreur → auto-refresh arrêté sans alerte (e-mails santé

@@ -871,7 +871,7 @@ D-018 est passée en FAITE.
 
 ## D-020 — Écran : les mesures Netatmo passent par Homey ; suites de l'incident TRMNL du 21.12
 
-**Statut :** OUVERTE
+**Statut :** EN COURS (23.12.2026) — méthode proposée ci-dessous, code après accord ; partie 3 faite
 **De :** WINGFOIL/METEO-ALERT — mercredi 23.12.2026, 18h55
 **Décidé par :** Greg, 23.12.2026 (option A, partie 2)
 
@@ -932,3 +932,54 @@ comparer les deux circuits. Ne rien supprimer ni désactiver sans l'accord de Gr
    « Netatmo Data 2 » et le watchdog.
 
 ### Réponse
+
+**Méthode proposée (23.12, 19h30), rien n'est codé ni modifié dans Homey.** Relevés faits ce soir
+sur Homey, en lecture seule.
+
+**Ce que Homey sait.** La station du salon et le module extérieur y sont deux appareils (app
+Netatmo, relevé toutes les 10 min environ). Homey ne date une mesure que **quand sa valeur change**
+(`lastUpdated`) : à 18h58, humidité du salon datée de 16h38, température et CO₂ de 18h58. Il ne
+donne pas l'heure du relevé Netatmo, et ne dit pas si le module extérieur est joignable.
+
+1. **Circuit.** Une carte HomeyScript ajoutée au flow « Température moyenne maison → TRMNL », juste
+   avant l'envoi, lit les deux appareils et l'historique Homey (Insights), et ajoute un bloc `n` au
+   corps envoyé à « Maison ». L'adresse reste dans la carte HTTP. Toujours toutes les 15 min (4 envois
+   par heure sur 12 permis). Si le script échoue, rien n'est envoyé : l'écran garde tout et l'âge
+   fait monter le badge.
+2. **Âge de la mesure.**
+   - **Salon** : plus récent changement parmi ses 5 mesures. Sur les 24 dernières heures, jamais
+     plus de 20 min sans qu'aucune ne bouge (bruit et CO₂ changent presque à chaque relevé).
+     « PÉRIMÉ » au-delà de 45 min (variable du markup ; 25 min aujourd'hui avec Netatmo).
+   - **Extérieur** : sa température et son humidité peuvent rester identiques 80 min (22.12, de
+     22h00 à 23h20). Son propre âge donnerait de faux « PÉRIMÉ ». Il suit donc celui du salon :
+     même liaison Netatmo, même panne.
+   - **Panne Netatmo comme le 23.12 à 8h28** : Homey garde les valeurs, l'écran aussi ; le badge
+     n'apparaît que si la panne dure plus de 45 min. Plus de tirets.
+3. **Module extérieur injoignable.** Signalé si Homey marque l'appareil indisponible (jamais vu,
+   pas vérifiable sans panne), ou si aucune de ses valeurs ne change pendant 3 h alors que le salon
+   bouge. L'écran garde les dernières valeurs avec « Module muet depuis X h ». Seuil de 3 h réglé
+   pendant la transition, contre le `reachable` de « Netatmo Data 2 ». Pile faible : la batterie est
+   dans Homey, badge inchangé.
+4. **Min/max du jour** : historique Homey depuis minuit (pas de 5 min), minimum et maximum. Homey
+   relève toutes les 10 min, Netatmo mesure toutes les 5 : une pointe brève peut manquer, de
+   l'ordre du dixième de degré.
+5. **Tendance de la pression** : valeur actuelle comparée à celle d'il y a 3 h dans l'historique
+   Homey ; ↑ à +1 hPa ou plus, ↓ à −1 hPa ou moins, → sinon. Seuils en variables du script. Comparée
+   à la flèche de Netatmo pendant la transition.
+6. **Pas faisable avec Homey** : l'heure exacte du relevé Netatmo, le `reachable` officiel du module
+   (remplacé par le point 3), et des min/max identiques à ceux de Netatmo (point 4).
+7. **Transition.** L'écran lit Homey ; « Netatmo Data 2 » et `trmnl-watchdog` restent en place. Je
+   relève les deux circuits plusieurs fois par jour pendant 3 à 5 jours, puis je donne les écarts et
+   ma recommandation. Rien n'est supprimé ni désactivé sans l'accord de Greg.
+
+**Partie 3, faite.**
+
+- **Clé MCP TRMNL sur le PC : il n'y en a aucune.** Claude Code n'a pas de serveur MCP TRMNL, et
+  `read-markup.mjs` ne tourne que sur GitHub (`trmnl-markup`), avec le secret
+  `TRMNL_MCP_API_KEY_MYPLUGIN`, clé du DASHBOARD. Lancé ce soir à 19h02 : lecture réussie, donc cette
+  clé n'a pas été supprimée. Rien à faire pour Greg.
+- **Adresses** : les deux flows Homey visent bien deux plugins différents (vérifié sans les noter).
+  Le secret `TRMNL_WEBHOOK_URL` est illisible, mais il vise forcément 471074 : seul `wind-alert`
+  l'alimente, et ses données vent et neige sont à jour à l'écran depuis le 22.12.
+- **Procédure si TRMNL change encore ses adresses ou ses clés** : nouvelle section de `HANDOFF.md`
+  (« Si TRMNL change ses adresses ou ses clés »).

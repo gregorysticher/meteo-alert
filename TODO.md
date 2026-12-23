@@ -1,6 +1,6 @@
 # TODO — Weather station (meteo-alert + TRMNL)
 
-Dernière mise à jour : 2026-12-19
+Dernière mise à jour : 2026-12-23
 Session : Weather Station — https://claude.ai/code/session_01V44DmrGmT76TSq2yZ4XBUY — PC claude://claude.ai/epitaxy/local_0979867e-6d1b-45c0-973d-5fd7476274f3
 Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
@@ -27,6 +27,9 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ### Avant le 15/04/2027 — prioritaire
 
+- [ ] D-020 : mesures Netatmo par Homey (bloc `n` du plugin Maison), méthode proposée le 2026-12-23 ;
+      coder après accord, rendu avant/après (cas périmé compris), puis 3 à 5 jours de comparaison
+      avec « Netatmo Data 2 » et recommandation pour l'arrêter.
 - [x] D-008 : premières lignes `msl` / `msl7` / `icon7` (run de 16h23 le 2026-11-24) et
       premier tableau « ICON contre MeteoSuisse » (17h47) vérifiés, bons.
 - [ ] Neige fraîche : à la première vraie panne SLF, vérifier que le job `relance` rattrape le relevé
