@@ -27,9 +27,10 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ### Avant le 15/04/2027 — prioritaire
 
-- [ ] D-020 : mesures Netatmo par Homey (bloc `n` du plugin Maison), méthode proposée le 2026-12-23 ;
-      coder après accord, rendu avant/après (cas périmé compris), puis 3 à 5 jours de comparaison
-      avec « Netatmo Data 2 » et recommandation pour l'arrêter.
+- [ ] D-020 : mesures Netatmo par Homey en service depuis le 2026-12-23. Comparer les deux circuits
+      (`d020_journal` dans Homey, `data/releves-netatmo.csv` dans `trmnl-watchdog`), écrire les écarts
+      et la recommandation dans la demande. Échéance : 2026-12-28. Ensuite, sur accord de Greg :
+      arrêter « Netatmo Data 2 », le watchdog, `releve-netatmo.yml` et le journal Homey.
 - [x] D-008 : premières lignes `msl` / `msl7` / `icon7` (run de 16h23 le 2026-11-24) et
       premier tableau « ICON contre MeteoSuisse » (17h47) vérifiés, bons.
 - [ ] Neige fraîche : à la première vraie panne SLF, vérifier que le job `relance` rattrape le relevé

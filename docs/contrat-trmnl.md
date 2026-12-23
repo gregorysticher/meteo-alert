@@ -207,7 +207,7 @@ Producteur : Homey Pro, flow avancé « Température moyenne maison → TRMNL »
 n'est écrite que dans Homey et dans TRMNL (ce dépôt est public). Le DASHBOARD le lit sous `H`.
 
 ```json
-{"merge_variables": {"t_maison": 19.9, "date": "09-12-2026", "heure": "20:45"}}
+{"merge_variables": {"t_maison": 19.9, "date": "09-12-2026", "heure": "20:45", "n": {"src": "homey", "int": {}, "ext": {}}}}
 ```
 
 | Champ | Type | Sens | Écran |
@@ -215,6 +215,27 @@ n'est écrite que dans Homey et dans TRMNL (ce dépôt est public). Le DASHBOARD
 | `t_maison` | nombre, °C, 0,1 | Moyenne simple des vannes Netatmo hors salles de bain (salon, cuisine, chambre Greg, chambre Adrien, pièce secrète Adrien), calculée par Homey | Valeur principale INTÉRIEUR ; libellé « Min x° · Max y° · Salon z° » (min/max et valeur du module principal) |
 | `date` | texte `JJ-MM-AAAA`, heure locale | Jeton « Date » de Homey à l'envoi | Âge (badge MAISON PÉRIMÉ au-delà de `SEUIL_PERIME_MIN`) |
 | `heure` | texte `HH:MM`, heure locale | Jeton « Heure » de Homey à l'envoi | idem |
+
+| `n` | objet | Depuis le 2026-12-23 (D-020). Station du salon et module extérieur lus dans Homey par une carte HomeyScript du même flow (copie : [`homey/mesures-netatmo.js`](../homey/mesures-netatmo.js)). Noms des champs repris de Netatmo, voir ci-dessous | Remplace « Netatmo Data 2 » (`D`) dès qu'il est présent ; absent, repli sur `D` |
+
+**`n.int`** (salon) : `Temperature`, `Humidity`, `CO2`, `Pressure` (hPa entiers, Homey arrondit),
+`min_temp`, `max_temp` (min et max du jour depuis minuit, historique Homey à pas de 5 min, plus la
+valeur actuelle), `pressure_trend` (`up`, `down`, `stable` : écart avec la valeur d'il y a 3 h,
+à ±2 hPa ; `null` sans historique), `time_utc` (epoch s : dernier changement de valeur au salon,
+Homey ne datant que les changements), `reachable` (`false` si Homey marque la station
+indisponible ; information seulement, l'âge fait le travail).
+**`n.ext`** (module extérieur) : `Temperature`, `Humidity`, `min_temp`, `max_temp`, `time_utc` (le
+même que le salon : l'extérieur peut rester figé 80 min sans panne), `battery_percent`,
+`reachable` (`false` si Homey marque le module indisponible alors que la station répond ; si la
+station est indisponible aussi, c'est la liaison Netatmo, et `reachable` reste `true`), `muet_h`
+(`null`, ou les heures depuis le dernier changement quand température et humidité extérieures
+sont figées depuis 3 h alors que le salon bouge ; écran « MODULE MUET », valeurs gardées).
+Âge : « PÉRIMÉ » au-delà de `SEUIL_PERIME_MESURE_MIN` (45 min) au lieu de `SEUIL_PERIME_MIN`.
+Seule une station du salon illisible dans Homey fait échouer le script : le flow n'envoie alors
+rien, `t_maison` compris, et l'écran garde le dernier envoi. Une erreur de l'historique Homey ne
+retire que les min/max et la flèche de cet envoi. TRMNL garde le dernier envoi : une fois `n`
+reçu, l'écran ne revient plus à `D`, il signale « PÉRIMÉ ». Le badge PLUIE NUIT n'utilise
+l'intérieur et l'extérieur que s'ils sont frais.
 
 Sans `t_maison` : « — » et badge MAISON HORS LIGNE. L'écran ne retombe jamais sur le
 module principal comme valeur principale.

@@ -84,10 +84,10 @@ Seul **DASHBOARD** est affiché ; il fusionne (Plugin Merge) les autres.
 | Plugin | ID | Stratégie | Variable Liquid | Rôle |
 |---|---|---|---|---|
 | DASHBOARD | 392375 | Plugin Merge | — | Écran affiché |
-| Netatmo Data 2 | 396948 | Polling OAuth | `D` | Intérieur / extérieur |
+| Netatmo Data 2 | 396948 | Polling OAuth | `D` | Intérieur / extérieur jusqu'au 23.12.2026 ; depuis, repli seulement si `H.n` manque (D-020). Gardé pendant la transition, arrêt sur accord de Greg |
 | Météo Carouge | 394232 | Webhook (alimenté par Homey, flow « Météo Carouge → TRMNL », toutes les 30 min ; D-014) | `M` | Prévisions, 7 jours, pluie, UV, phénomènes, rafales (VENT FORT) |
 | Détail vent et neige (ex-Vent Wingfoil, renommé le 2026-11-11) | 471074 | Webhook (alimenté par `wind-alert`) | `W` | Données du DASHBOARD ; son propre markup est la page détail, masquée dans la playlist (D-015) |
-| Maison (D-011, 2026-12-09) | 564658 | Webhook (alimenté par Homey, flow avancé « Température moyenne maison → TRMNL », toutes les 15 min) | `H` | Moyenne des vannes hors salles de bain, valeur principale INTÉRIEUR. Sans markup, masqué dans la playlist |
+| Maison (D-011, 2026-12-09) | 564658 | Webhook (alimenté par Homey, flow avancé « Température moyenne maison → TRMNL », toutes les 15 min) | `H` | Moyenne des vannes hors salles de bain, valeur principale INTÉRIEUR. Depuis le 23.12.2026 (D-020), aussi `H.n` : station du salon et module extérieur lus dans Homey (script `homey/mesures-netatmo.js`), source des mesures de l'écran. Sans markup, masqué dans la playlist |
 
 Wind Forecast (392131), recette obsolète, a été désinstallé le 2026-11-08.
 Neige Les Collines (395305), remplacé par `W.neige` (D-013), a été supprimé le 2026-12-13.
@@ -364,7 +364,10 @@ Contrôles ensuite :
 - Open-Meteo : `snowfall_sum` en cm, `snow_depth_max` en m. Depuis D-005 (21.11.2026),
   l'alerte neige et l'écran ne lisent plus `snowfall_sum` (0,7 cm/mm fixe, gardé au
   journal) : `snow-conversion.mjs`, précipitation et température horaires.
-- Netatmo : 503 intermittents, connus.
+- Netatmo : 503 intermittents, connus. Depuis D-020 (23.12.2026), l'écran lit les mesures via
+  Homey (`H.n`), qui garde les dernières valeurs : plus de tirets sur un 503.
+- Homey ne date une mesure que quand sa valeur change (`lastUpdated`) : l'âge des mesures de
+  l'écran est celui du dernier changement au salon, pas l'heure du relevé Netatmo.
 
 ### Accès
 

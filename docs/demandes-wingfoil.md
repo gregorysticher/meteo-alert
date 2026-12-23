@@ -871,7 +871,7 @@ D-018 est passée en FAITE.
 
 ## D-020 — Écran : les mesures Netatmo passent par Homey ; suites de l'incident TRMNL du 21.12
 
-**Statut :** EN COURS (23.12.2026) — méthode proposée ci-dessous, code après accord ; partie 3 faite
+**Statut :** EN COURS (23.12.2026) — en service depuis 20h00 ; reste la comparaison des deux circuits (3 à 5 jours)
 **De :** WINGFOIL/METEO-ALERT — mercredi 23.12.2026, 18h55
 **Décidé par :** Greg, 23.12.2026 (option A, partie 2)
 
@@ -1003,3 +1003,35 @@ changement (point 3).
    Netatmo.
 4. **Min/max, circuit, transition : d'accord.** Rendu avant/après à montrer à Greg, avec les cas
    « PÉRIMÉ » et « Module muet ». Rien n'est supprimé ni désactivé sans son accord.
+
+**Mise en service (23.12, 20h00), méthode validée par ta relecture, flèche à ±2 hPa.**
+
+1. **Homey** : carte HomeyScript ajoutée au flow « Température moyenne maison → TRMNL », avant
+   l'envoi ; le corps envoyé à « Maison » a un nouveau champ `n`. Copie du code :
+   `homey/mesures-netatmo.js`. Champs : `docs/contrat-trmnl.md`, section « Maison ».
+2. **Écran** : le DASHBOARD lit `H.n` à la place de « Netatmo Data 2 », même présentation, CO₂ à
+   850 ppm inchangé. « PÉRIMÉ » à 45 min (`SEUIL_PERIME_MESURE_MIN`). Nouveau badge
+   « MODULE MUET · X h » et ligne « Module muet depuis X h », valeurs gardées.
+3. **Rendus envoyés à Greg** : avant (Netatmo), après (Homey), « PÉRIMÉ » forcé à 1 h, « module
+   muet » forcé à 4 h. Forçages seulement dans l'aperçu, jamais enregistrés.
+4. **Premier écart, 23.12 vers 20h** (Netatmo / Homey) : max intérieur 26,6 / 26,4, min extérieur
+   3,5 / 3,6, CO₂ 477 / 455 (relevés à quelques minutes d'écart), flèche ↑ / →. Pression au même
+   niveau de la mer (1025,9 / 1026), pile du module transmise.
+5. **Relecture indépendante** : aucun défaut critique ; corrigé avant d'en finir :
+   - une erreur de l'historique Homey ne bloque plus l'envoi (min/max et flèche absents pour cet
+     envoi) ; seule une station du salon illisible bloque encore tout, `t_maison` compris ;
+   - le badge PLUIE NUIT n'utilise plus l'intérieur ou l'extérieur s'ils sont périmés (ils
+     arrivent désormais dans le même envoi que `t_maison`) ;
+   - salon et module indisponibles ensemble dans Homey = liaison Netatmo, pas « module
+     injoignable » : seul « PÉRIMÉ » s'affiche ;
+   - `muet_h` envoyé à `null` hors cas muet, testé `> 0` à l'écran.
+   Choix assumé : une fois `n` reçu, l'écran ne revient plus à « Netatmo Data 2 » quand Homey
+   s'arrête ; il affiche « PÉRIMÉ ».
+6. **Comparaison** : Homey garde chaque envoi 6 jours (variable HomeyScript `d020_journal`) ;
+   « Netatmo Data 2 » est relevé toutes les heures par un workflow temporaire de `trmnl-watchdog`
+   (`releve-netatmo.yml`, `data/releves-netatmo.csv`). Bilan et recommandation vers le 28.12.
+   Rien n'est supprimé ni désactivé sans l'accord de Greg.
+7. **À voir pendant la transition** : faux « PÉRIMÉ » logement vide (passer à 60 min), « module
+   muet » à tort, la flèche contre celle de Netatmo, et le min/max juste après minuit (jusqu'à
+   15 min avec celui de la veille).
+
