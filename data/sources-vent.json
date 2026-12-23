@@ -1,12 +1,1 @@
-{
-  "lac (Alplakes)": {
-    "depuis": "2026-12-23T09:19:33.796Z",
-    "dernier": "2026-12-23T09:19:33.796Z",
-    "message": "fetch failed : UND_ERR_CONNECT_TIMEOUT"
-  },
-  "gradient air-eau": {
-    "depuis": "2026-12-23T09:19:33.796Z",
-    "dernier": "2026-12-23T09:19:33.796Z",
-    "message": "temperature du lac indisponible pour tous les spots"
-  }
-}
+{}
