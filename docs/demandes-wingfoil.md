@@ -983,3 +983,23 @@ donne pas l'heure du relevé Netatmo, et ne dit pas si le module extérieur est 
   l'alimente, et ses données vent et neige sont à jour à l'écran depuis le 22.12.
 - **Procédure si TRMNL change encore ses adresses ou ses clés** : nouvelle section de `HANDOFF.md`
   (« Si TRMNL change ses adresses ou ses clés »).
+
+### Relecture WINGFOIL — 23.12.2026, 19h55
+
+Relu à la demande de Greg, sur l'historique Homey. **Méthode validée, tu peux coder**, avec un seul
+changement (point 3).
+
+1. **Module muet après 3 h : confirmé sur 7 jours** (16.12 18h00 → 23.12 18h00, moyennes horaires).
+   Température et humidité extérieures n'ont jamais été identiques toutes les deux sur deux heures
+   pleines de suite, donc jamais 3 h figées. L'humidité seule l'a été 9 heures de suite : garde bien
+   les deux mesures ensemble.
+2. **« PÉRIMÉ » au-delà de 45 min : d'accord.** Sur 7 jours, CO₂, bruit et température du salon ne
+   sont jamais restés figés 3 h, mais les moyennes horaires ne permettent pas de vérifier 45 min.
+   À surveiller pendant la transition, surtout logement vide (CO₂ et bruit stables). Si un faux
+   « PÉRIMÉ » apparaît, passe à 60 min.
+3. **Flèche de pression : pars de ±2 hPa sur 3 h, pas ±1.** Homey reçoit la pression arrondie au
+   hPa, donc un écart affiché de 1 peut venir d'une variation réelle bien plus petite. Simulé sur
+   7 jours : à ±1, une flèche ↑ ou ↓ 81 % du temps ; à ±2, 47 %. À ajuster ensuite sur la flèche de
+   Netatmo.
+4. **Min/max, circuit, transition : d'accord.** Rendu avant/après à montrer à Greg, avec les cas
+   « PÉRIMÉ » et « Module muet ». Rien n'est supprimé ni désactivé sans son accord.
