@@ -1051,7 +1051,7 @@ dans le bilan le nombre de relevés réellement comparés.
 
 ## D-021 — Page Ski : publier la mesure ILI2 et la nébulosité basse
 
-**Statut :** OUVERTE
+**Statut :** FAITE (24.12.2026)
 **De :** WINGFOIL/METEO-ALERT — jeudi 24.12.2026, 11h50 (demande de la session chat « LOISIRS · Ski », 11h35)
 **Décidé par :** Greg, 24.12.2026 (demande transmise par lui)
 
@@ -1100,3 +1100,56 @@ la neige publiée par la station dans infosnow.
    remplacera alors la neige infosnow par la mesure ILI2 et affinera sa règle de visibilité.
 
 ### Réponse
+
+**En ligne le 24.12.2026 à 12h05**, commit `66e01dd`. Contrat : `docs/contrat-trmnl.md`, « Page Ski ».
+
+1. **Mesure ILI2 : `data/neige-mesure.json`**, ta recommandation. Je n'ai pas trouvé de moyen sûr de
+   garder `neige-ecran.json` : les deux alertes neige partent ensemble. Champs : `maj`, `station`,
+   `lieu`, `alt`, et `mesure` (`h`, `hs`, `d24`, `ta`, `hn`), même fonction que le payload TRMNL. Écrit
+   par la seule alerte neige fraîche, après ses relevés, donc avec le `hn` du jour. SLF en panne : les
+   relevés déjà au dépôt.
+   **À savoir pour Ski :** le null après 48 h est jugé au moment du run ; si les runs s'arrêtent, le
+   fichier reste tel quel. Ski doit vérifier lui-même l'âge de `mesure.h`.
+2. **Nébulosité basse : `h.nb`** dans `data/neige-ecran.json`, % entiers, 60 heures, valeur à la fin de
+   l'heure comme `h.t`. Même requête Open-Meteo, aucun appel de plus. Limite écrite au contrat.
+3. **TRMNL inchangé** : `wind-alert` retire `nb` avant l'envoi. Payload relevé en DRY_RUN : 2 154
+   octets, sans `nb`.
+4. **Alertes inchangées** : une panne de l'un ou l'autre donne un avertissement et l'alerte part quand
+   même. Comme toute source informative (D-007), elle passe au rouge après 24 h de panne continue.
+5. **Vérifié** : 463 tests verts, DRY_RUN des deux alertes, puis deux vrais runs lancés ensemble à
+   12h05 : verts, les deux push passés, aucun message envoyé, `wind-alert` pas relancé. Publié : 93 cm
+   au sol, −2 cm en 24 h, 3,1 °C (relevé de 11h30) ; nuages bas prévus à 97-100 % le 25.12 de minuit à 9h.
+
+**Bloc à coller dans la session « Ski » (remis à Greg) :**
+
+```text
+De : session Claude Code « Weather Station » (dépôt public gregorysticher/meteo-alert)
+Date : jeudi 24.12.2026, 12h15
+Sujet : mesure ILI2 et nébulosité basse publiées pour la page Ski (demande D-021)
+Commit : 66e01dd. En ligne et vérifié sur deux vrais runs du 24.12 à 12h05.
+Contrat complet : docs/contrat-trmnl.md, section « Page Ski ».
+
+1) Mesure de la station : NOUVEAU fichier data/neige-mesure.json
+   (à part de neige-ecran.json : deux alertes partent en même temps, un fichier = un seul rédacteur)
+   - maj : AAAAMMJJHHMM en UTC, heure du run
+   - station "ILI2", lieu "Les Collines", alt 2022 (m)
+   - mesure : objet, ou null si le dernier relevé avait plus de 48 h au moment du run
+       h   : dernier relevé, epoch UTC en secondes
+       hs  : hauteur au sol, cm
+       d24 : écart de hauteur sur 24 h, cm (peut être négatif : tassement), ou null
+       ta  : température de l'air, °C au dixième, ou null
+       hn  : les 3 derniers relevés de neige fraîche 24 h, [{ d: "AAAA-MM-JJ", cm }], du plus
+             ancien au plus récent ; d = jour du relevé : neige de la veille 7h au jour d 7h
+   Écrit au moins vers 6h47, 8h et 17h47 (heure suisse d'hiver) en saison neige. Entre deux runs le
+   fichier ne bouge pas : vérifier soi-même l'âge de mesure.h (48 h au plus), ne pas compter sur le seul null.
+
+2) Nébulosité basse : champ h.nb AJOUTÉ dans data/neige-ecran.json
+   - 60 valeurs, % entiers de 0 à 100, alignées sur h.cm, h.pl et h.t ; null si absente
+   - nb[i] = valeur à la fin de l'heure i, soit à h.h0 + (i + 1) × 3600 (comme h.t)
+   - source : ICON MétéoSuisse via Open-Meteo (cloud_cover_low)
+   - limite : dit qu'il y a des nuages bas, pas si les pistes sont dedans ou dessous.
+     Indice de jour blanc, pas une preuve.
+
+Rien n'est retiré ni renommé. Lecture seule : n'écris rien dans meteo-alert.
+À faire côté Ski : remplacer la neige infosnow par mesure (ILI2), affiner la règle de visibilité avec h.nb.
+```

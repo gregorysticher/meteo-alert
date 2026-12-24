@@ -1,6 +1,6 @@
 # TODO — Weather station (meteo-alert + TRMNL)
 
-Dernière mise à jour : 2026-12-23
+Dernière mise à jour : 2026-12-24
 Session : Weather Station — https://claude.ai/code/session_01V44DmrGmT76TSq2yZ4XBUY — PC claude://claude.ai/epitaxy/local_0979867e-6d1b-45c0-973d-5fd7476274f3
 Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
@@ -11,6 +11,8 @@ Contexte complet : [`HANDOFF.md`](HANDOFF.md).
 
 ## À faire par Greg
 
+- [ ] **Page Ski** : coller dans la session Claude Code « Ski » le bloc qui est à la fin de D-021
+      dans `docs/demandes-wingfoil.md` (mesure ILI2 et nuages bas publiés).
 - [ ] **Signaler fausses alertes et manques** (vent au printemps, neige cet
       hiver) — seule matière pour calibrer seuils, secteurs et ratio de rafales.
 - [ ] **Valider le format d'alerte vent** sur une vraie journée ventée (rendu

@@ -191,8 +191,8 @@ markup avec la même règle que `resteEcran`, car l'écran se rafraîchit entre 
 Second consommateur, en lecture seule, depuis le 2026-12-24. Même règle que pour TRMNL : on ajoute
 des champs, on n'en retire ni n'en renomme aucun sans prévenir. Rien de ceci ne va à l'écran.
 
-**`data/neige-mesure.json`** : écrit par la seule alerte neige fraîche, à la fin de chaque run (deux
-par jour, en saison neige).
+**`data/neige-mesure.json`** : écrit par la seule alerte neige fraîche, à la fin de chaque run, en saison
+neige : vers 6h47, 8h et 17h47 en heure d'hiver, et parfois en plus (crons GitHub en retard).
 
 | Champ | Type | Sens |
 |---|---|---|
@@ -202,7 +202,7 @@ par jour, en saison neige).
 
 `mesure` vaut null si le dernier relevé avait plus de 48 h **au moment du run**. Entre deux runs, ou si
 les runs s'arrêtent, le fichier ne change plus : le lecteur vérifie lui-même l'âge de `mesure.h`.
-Le relevé a en général de 30 min à 1 h au moment du run, donc jusqu'à une douzaine d'heures avant le suivant.
+Le relevé a en général de 30 min à 1 h au moment du run, donc jusqu'à 14 h environ juste avant le suivant.
 Le payload TRMNL recalcule le bloc à chaque envoi : `d24` et `hn` y sont les mêmes à relevés égaux.
 
 **`data/neige-ecran.json`** : décrit plus haut (`neige`), avec un champ en plus, `h.nb` : nébulosité
