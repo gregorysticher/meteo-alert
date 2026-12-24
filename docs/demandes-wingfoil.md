@@ -1046,3 +1046,57 @@ en 13 h dans `releves-netatmo.csv` (19h05, 23h50 et 6h38 UTC) : GitHub saute des
 `wind-alert` avant le déclencheur Cloudflare. C'est peu pour juger la flèche de pression. Au choix :
 déclencher ce relevé autrement, ou prolonger la comparaison jusqu'à une trentaine de relevés. Indique
 dans le bilan le nombre de relevés réellement comparés.
+
+---
+
+## D-021 — Page Ski : publier la mesure ILI2 et la nébulosité basse
+
+**Statut :** OUVERTE
+**De :** WINGFOIL/METEO-ALERT — jeudi 24.12.2026, 11h50 (demande de la session chat « LOISIRS · Ski », 11h35)
+**Décidé par :** Greg, 24.12.2026 (demande transmise par lui)
+
+**Contexte.** La page privée « Ski » (`gregorysticher/ski-app`) lit `data/neige-ecran.json` en lecture
+seule et n'appelle jamais Open-Meteo (D-014). Il lui manque deux données. En attendant, elle affiche
+la neige publiée par la station dans infosnow.
+
+### 1. Prioritaire : la mesure de la station ILI2
+
+- Publier dans le dépôt le bloc `mesure` du contrat (`h`, `hs`, `d24`, `ta`, `hn`), même sens, mêmes
+  unités, null si le dernier relevé a plus de 48 h. `mesureStation()` le calcule déjà ; aujourd'hui
+  seul `wind-alert` l'ajoute, au payload TRMNL.
+- **Où l'écrire.** Ski le demande dans `data/neige-ecran.json`. Deux obstacles relevés en lisant le code :
+  - écrit par l'alerte neige annoncée (seule à écrire ce fichier), il manquerait le matin le relevé
+    publié du jour (`hn`) : les deux alertes neige partent ensemble (24.12 : 07h03 UTC toutes les
+    deux) et l'annoncée lit le dépôt d'avant ;
+  - écrit aussi par l'alerte neige fraîche, deux workflows simultanés modifieraient le même fichier :
+    risque de conflit au rebase, donc de run rouge et de push perdu.
+- **Ma recommandation :** un fichier à part, `data/neige-mesure.json`, écrit par la seule alerte neige
+  fraîche juste après ses relevés. Ski lira un second fichier. Si tu vois un moyen sûr de garder
+  `neige-ecran.json`, prends-le ; dis lequel et pourquoi.
+
+### 2. Si c'est simple : la nébulosité basse, heure par heure
+
+- Un tableau en % dans `h`, aligné sur `h.cm`, `h.pl` et `h.t` (60 heures depuis `h0`, null si
+  absente). Nom au choix, à inscrire dans le contrat.
+- **Disponible, vérifié le 24.12** : `cloud_cover_low` est servi par Open-Meteo pour
+  `meteoswiss_icon_seamless` (72 heures sur 72 remplies). À ajouter à la requête existante, sans
+  appel de plus. `visibility` ne l'est pas (tout à null).
+- **Attention au payload** : `wind-alert` envoie `neige-ecran.json` tel quel à TRMNL. Retirer ce
+  tableau avant l'envoi.
+- Limite à écrire dans le contrat : la donnée dit qu'il y a des nuages bas, pas si les pistes sont
+  dedans ou dessous. C'est un indice de jour blanc, pas une preuve.
+
+### À respecter
+
+- Ajouts seulement : rien de retiré ni renommé, aucun changement à l'écran TRMNL, payload sous 5 Ko.
+- Aucune relance de `wind-alert` ni alerte neige déclenchée par ces ajouts.
+- Une panne de l'un ou l'autre reste informative et ne touche pas aux alertes.
+
+### Retour attendu
+
+1. Ici : fichier et noms exacts des champs, commit, contrat à jour.
+2. À Greg, une fois en ligne et vérifié sur un vrai run : **un seul bloc à coller dans la session
+   Claude Code « Ski »** (de qui, date et heure, sujet, fichiers, champs, unités, commit). Ski
+   remplacera alors la neige infosnow par la mesure ILI2 et affinera sa règle de visibilité.
+
+### Réponse
