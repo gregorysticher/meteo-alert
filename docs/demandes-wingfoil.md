@@ -1035,3 +1035,14 @@ changement (point 3).
    muet » à tort, la flèche contre celle de Netatmo, et le min/max juste après minuit (jusqu'à
    15 min avec celui de la veille).
 
+
+### Suivi WINGFOIL — 24.12.2026, 8h55
+
+Première nuit contrôlée : écran sans badge à 8h43, min/max du jour cohérents avec l'historique Homey
+(extérieur 0,5 à 2,3 °C, intérieur 22 à 22,4 °C), alertes et watchdog au vert.
+
+**Un point pour le bilan du 28.12 : le relevé de « Netatmo Data 2 » n'est pas horaire.** Trois lignes
+en 13 h dans `releves-netatmo.csv` (19h05, 23h50 et 6h38 UTC) : GitHub saute des crons, comme pour
+`wind-alert` avant le déclencheur Cloudflare. C'est peu pour juger la flèche de pression. Au choix :
+déclencher ce relevé autrement, ou prolonger la comparaison jusqu'à une trentaine de relevés. Indique
+dans le bilan le nombre de relevés réellement comparés.
