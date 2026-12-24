@@ -7,6 +7,9 @@
 //     et heuresDetail (60 heures, l'écran masque celles déjà passées) ;
 //   - à chaque envoi vers TRMNL (wind-alert.mjs, toutes les 4 h), parce qu'elles vieillissent
 //     vite : mesureStation (relevés ILI2 des journaux du dépôt) et avalanche (bulletin SLF).
+// Page Ski (D-021, dépôt ski-app, lecture seule) : mesureStation est aussi publiée dans
+// data/neige-mesure.json par l'alerte neige fraîche, et heuresDetail porte `nb`, la
+// nébulosité basse, que wind-alert retire du payload TRMNL.
 // Aucune alerte n'en dépend : une panne laisse le bloc vide et rend le run rouge.
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -83,8 +86,9 @@ export function hauteurModele(data, maintenantMs) {
 // celles déjà finies au moment du rendu et en montre 48 : le fichier n'arrive à l'écran
 // qu'au run vent suivant (jusqu'à 4 h plus tard), d'où la marge.
 // { h0: début de la première heure, epoch UTC en secondes, cm: [neige convertie D-005, au
-// dixième], pl: [pluie du modèle rain + showers, mm au dixième], t: [°C entiers] } ;
-// null si les heures manquent. Une heure absente vaut null, jamais 0.
+// dixième], pl: [pluie du modèle rain + showers, mm au dixième], t: [°C entiers],
+// nb: [nébulosité basse, % entiers, D-021] } ; null si les heures manquent. Une heure absente
+// vaut null, jamais 0. t et nb : valeurs à la fin de l'heure (instantanées chez Open-Meteo).
 // Étiquette Open-Meteo = fin de l'heure, en heure locale à décalage fixe
 // (utc_offset_seconds, le même pour toute la réponse).
 export const HEURES_DETAIL = 60;
@@ -98,7 +102,8 @@ export function heuresDetail(data, maintenantMs, neigeHoraire, bornes, { n = HEU
   const fin = (t) => Date.parse(`${t}:00Z`) - decal * 1000;   // epoch ms de la fin de l'heure
   const debut = time.findIndex((t) => fin(t) > maintenantMs);
   if (debut < 0) return null;
-  const cm = [], pl = [], t = [];
+  const nuages = data.hourly_units?.cloud_cover_low === '%' ? h.cloud_cover_low : null;
+  const cm = [], pl = [], t = [], bas = [];
   for (let i = debut; i < debut + n && i < time.length; i++) {
     const p = h.precipitation?.[i], T = h.temperature_2m?.[i];
     const r = (h.rain?.[i] ?? null) === null && (h.showers?.[i] ?? null) === null
@@ -107,8 +112,9 @@ export function heuresDetail(data, maintenantMs, neigeHoraire, bornes, { n = HEU
     cm.push(nb(v) ? Math.round(v * 10) / 10 : null);
     pl.push(nb(r) ? Math.round(r * 10) / 10 : null);
     t.push(nb(T) ? Math.round(T) : null);
+    bas.push(arr(nuages?.[i]));
   }
-  return cm.length ? { h0: Math.round(fin(time[debut]) / 1000) - 3600, cm, pl, t } : null;
+  return cm.length ? { h0: Math.round(fin(time[debut]) / 1000) - 3600, cm, pl, t, nb: bas } : null;
 }
 
 // ---- mesures à la station --------------------------------------------------------

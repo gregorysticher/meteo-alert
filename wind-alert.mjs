@@ -129,6 +129,8 @@ async function neigeEcran(saison, maintenant) {
   try {
     let n = JSON.parse(await readFile('data/neige-ecran.json', 'utf8'));
     sourceOk('data/neige-ecran.json');
+    // Nebulosite basse : pour la page Ski seulement (D-021), pas pour TRMNL (limite de 5 Ko).
+    if (n.h) delete n.h.nb;
     // Fichier de la saison passee, si les premiers runs de l'hiver ont echoue.
     if ((maintenant - versDate(n.maj)) / 864e5 > NEIGE_AGE_MAX_J) return null;
     // D-008, Decision 4 : episode commence -> neige qui reste a tomber a l'heure de l'envoi

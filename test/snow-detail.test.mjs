@@ -169,6 +169,26 @@ test('heures : depuis l\'heure en cours, h0 = début de la première heure (éti
   assert.equal(trou.pl[0], null);
 });
 
+test('heures (D-021) : nébulosité basse alignée sur cm, pl et t ; trou, absente ou autre unité -> null', async () => {
+  const { heuresDetail } = await import('../snow-detail.mjs');
+  const { neigeHoraire } = await import('../snow-conversion.mjs');
+  const time = Array.from({ length: 96 }, (_, k) => new Date(Date.UTC(2026, 10, 21, k)).toISOString().slice(0, 16));
+  const zero = time.map(() => 0);
+  const data = (unite, nuages) => ({ utc_offset_seconds: 3600, hourly_units: { cloud_cover_low: unite },
+    hourly: { time, precipitation: zero, temperature_2m: time.map((_, k) => k), cloud_cover_low: nuages } });
+  const de = (d) => heuresDetail(d, Date.parse('2026-11-21T12:42:00Z'), neigeHoraire);
+  const nuages = time.map((_, k) => (k === 15 ? null : k === 16 ? 0 : k + 0.4));
+  const r = de(data('%', nuages));
+  // Première heure 13h-14h locale : étiquette « 14:00 », comme t.
+  assert.deepEqual(r.nb.slice(0, 4), [14, null, 0, 17]);
+  assert.deepEqual(r.t.slice(0, 4), [14, 15, 16, 17]);
+  assert.equal(r.nb.length, r.cm.length);
+  for (const d of [data('%', undefined), data('fraction', nuages)]) {
+    assert.ok(de(d).nb.length === 60 && de(d).nb.every((v) => v === null));
+    assert.equal(de(d).t[0], 14, 'le reste ne bouge pas');
+  }
+});
+
 test('hauteur modèle (D-013) : heure du run, en cm ; absente, autre unité ou négative -> null', () => {
   const t = (iso) => Date.parse(iso);
   const data = { utc_offset_seconds: 3600, hourly_units: { snow_depth: 'm' },

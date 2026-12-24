@@ -167,7 +167,7 @@ silencieux (en place depuis le 2026-12-19, D-019 : « neige moy. 2 mod. », « n
 | `jours[].p` | 0 ou 1 | Jour de poudre : neige de la veille (conversion D-005) ≥ `POUDRE_CM`, soleil ≥ `POUDRE_SOLEIL_H`, rafales < `POUDRE_RAFALES_KMH`, maximum ≤ `POUDRE_TMAX_C` (10 cm, 4 h, 50 km/h, 2 °C par défaut). Libellé inversé |
 | `alt` | m | Altitude du lieu (2022), pour le titre |
 | `hmod` | cm entiers, ou null | Depuis le 2026-12-13 (D-013). Hauteur au sol du modèle à l'heure du run (`snow_depth` horaire, même requête que l'alerte ; pas le maximum du jour, qui contient la neige à venir). Repli du DASHBOARD quand `mesure` manque ou a 48 h ou plus |
-| `h` | objet ou null | Heure par heure, 60 heures à partir de l'heure en cours au run neige : `h0` (début de la première heure, epoch UTC s), `cm` (neige convertie D-005, au dixième), `pl` (pluie du modèle `rain` + `showers`, mm au dixième, sur la même eau que la neige : affichée à part, jamais empilée), `t` (°C entiers). Null dans un tableau : heure absente. L'écran masque les heures finies au moment du rendu et en montre 48 |
+| `h` | objet ou null | Heure par heure, 60 heures à partir de l'heure en cours au run neige : `h0` (début de la première heure, epoch UTC s), `cm` (neige convertie D-005, au dixième), `pl` (pluie du modèle `rain` + `showers`, mm au dixième, sur la même eau que la neige : affichée à part, jamais empilée), `t` (°C entiers). Dans le fichier seulement, `nb` (nébulosité basse, D-021, voir « Page Ski ») : retiré avant l'envoi à TRMNL. Null dans un tableau : heure absente. L'écran masque les heures finies au moment du rendu et en montre 48 |
 | `mesure` | objet ou null | Ajouté par `wind-alert` à chaque envoi (relevés du dépôt). Station ILI2 : `h` (dernier relevé HS, epoch UTC s), `hs` (cm), `d24` (HS − HS 24 h avant, ou null), `ta` (°C au dixième, ou null), `hn` (trois derniers HN_1D publiés, `{ d, cm }`, lecture J+1 : 24 h jusqu'à 7h le jour `d`). Null sans archive HS ou si le dernier relevé a plus de 48 h |
 | `avalanche` | objet ou null | Ajouté par `wind-alert` à chaque envoi (bulletin SLF du moment, région CH-1312 Monthey - Val d'Illiez) : `niveau` (1 à 5, le plus haut de la journée), `sous` (`-`, `+` ou vide ; − < = < +), `nom` (« fort »…), `pb` (deux problèmes au plus, en français, « dès X m » collé au problème concerné), `debut`, `fin` (validité, epoch UTC s). Null : pas de bulletin publié (vert) ou panne / région absente (run rouge, l'envoi part quand même) |
 
@@ -185,6 +185,31 @@ markup avec la même règle que `resteEcran`, car l'écran se rafraîchit entre 
 23h-24h appartient au lendemain, comme dans `jours` (étiquette Open-Meteo = fin de l'heure).
 
 **Plugin Neige Les Collines (395305) : supprimé de TRMNL le 2026-12-13 (accord de Greg).**
+
+## Page Ski (`gregorysticher/ski-app`, D-021) : fichiers lus dans ce dépôt
+
+Second consommateur, en lecture seule, depuis le 2026-12-24. Même règle que pour TRMNL : on ajoute
+des champs, on n'en retire ni n'en renomme aucun sans prévenir. Rien de ceci ne va à l'écran.
+
+**`data/neige-mesure.json`** : écrit par la seule alerte neige fraîche, à la fin de chaque run (deux
+par jour, en saison neige).
+
+| Champ | Type | Sens |
+|---|---|---|
+| `maj` | texte `AAAAMMJJHHMM`, UTC | Heure du run qui a écrit le fichier |
+| `station`, `lieu`, `alt` | texte, texte, m | `ILI2`, `Les Collines`, 2022 |
+| `mesure` | objet ou null | Même bloc que `neige.mesure` ci-dessus, même fonction (`mesureStation`) : `h` (dernier relevé, epoch UTC s), `hs` (cm), `d24` (cm sur 24 h, ou null), `ta` (°C au dixième, ou null), `hn` (trois derniers HN_1D publiés, `{ d, cm }`, relevé du jour compris) |
+
+`mesure` vaut null si le dernier relevé avait plus de 48 h **au moment du run**. Entre deux runs, ou si
+les runs s'arrêtent, le fichier ne change plus : le lecteur vérifie lui-même l'âge de `mesure.h`.
+Le relevé a en général de 30 min à 1 h au moment du run, donc jusqu'à une douzaine d'heures avant le suivant.
+Le payload TRMNL recalcule le bloc à chaque envoi : `d24` et `hn` y sont les mêmes à relevés égaux.
+
+**`data/neige-ecran.json`** : décrit plus haut (`neige`), avec un champ en plus, `h.nb` : nébulosité
+basse d'ICON (`cloud_cover_low`), % entiers de 0 à 100, même longueur et mêmes heures que `h.cm`,
+`h.pl` et `h.t` (60 heures depuis `h0`), null si absente. Comme `h.t`, `nb[i]` est la valeur à la fin
+de l'heure `i`, soit à `h0 + (i + 1) × 3600`. **Limite :** la donnée dit qu'il y a des nuages bas, pas
+si les pistes sont dedans ou dessous. C'est un indice de jour blanc, pas une preuve.
 
 ## Plugin « Météo Carouge » (394232, D-014) : hors `meteo-alert`
 

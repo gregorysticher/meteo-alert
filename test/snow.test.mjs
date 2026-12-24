@@ -22,7 +22,7 @@ const HORLOGE = 'file:///' + join(RACINE, 'test', 'helpers', 'horloge.mjs').repl
 // cwd = dossier temporaire vide : un script qui écrirait malgré DRY_RUN le
 // ferait là (le test « aucun fichier écrit » le voit), jamais dans le vrai
 // journal du dépôt.
-function lancer(script, mock, env = {}, etat = null, fichiers = {}) {
+function lancer(script, mock, env = {}, etat = null, fichiers = {}, { sansMesure = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'neige-run-'));
   const fichierEtat = join(dir, 'snow-forecast-alerted.json');
   try {
@@ -47,6 +47,7 @@ function lancer(script, mock, env = {}, etat = null, fichiers = {}) {
       alertes: existsSync(join(dir, 'data/alertes-neige.csv')) ? readFileSync(join(dir, 'data/alertes-neige.csv'), 'utf8') : '',
       qa: existsSync(join(dir, 'data/alertes-neige-qa.csv')) ? readFileSync(join(dir, 'data/alertes-neige-qa.csv'), 'utf8') : '',
       hs: existsSync(join(dir, 'data/neige-hs.csv')) ? readFileSync(join(dir, 'data/neige-hs.csv'), 'utf8') : '',
+      mesure: !sansMesure && existsSync(join(dir, 'data/neige-mesure.json')) ? JSON.parse(readFileSync(join(dir, 'data/neige-mesure.json'), 'utf8')) : null,
       sources: ['annoncee', 'fraiche'].map((n) => join(dir, `data/sources-neige-${n}.json`))
         .map((p) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null)),
     };
@@ -571,6 +572,63 @@ test('fraîche : verdicts QA écrits et HS archivées hors DRY_RUN (D-003)', () 
   assert.match(r.hs, /^ts,station,hs,ta\n.*,ILI2,40,/s);
   assert.doesNotMatch(r.hs, /XXX1/);
 });
+// ---- D-021 : mesure ILI2 publiée pour la page Ski ------------------------------------
+
+const heureHs = (h) => `${new Date(Date.now() - h * 36e5).toISOString().slice(0, 16)}Z`;
+const archiveHs = (...l) => ({ 'data/neige-hs.csv': `ts,station,hs,ta\n${l.map(([h, hs, ta]) => `${heureHs(h)},ILI2,${hs},${ta}`).join('\n')}\n` });
+const ECRIT = { DRY_RUN: 'false', NTFY_TOPIC_NEIGE: 'x' };
+
+test('fraîche (D-021) : mesure ILI2 écrite, HN_1D du run compris', () => {
+  const r = lancer('snow-fresh-alert.mjs', slf(3), { ...ECRIT, MOCK_STATION: '{"body":[]}' }, null, archiveHs([25, 80, -2], [1, 95.4, -3.44]));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.mesure.maj, /^\d{12}$/);
+  assert.deepEqual([r.mesure.station, r.mesure.lieu, r.mesure.alt], ['ILI2', 'Les Collines', 2022]);
+  const { h, ...reste } = r.mesure.mesure;
+  assert.ok(Math.abs(h - (Date.now() / 1000 - 3600)) < 180, String(h));
+  assert.deepEqual(reste, { hs: 95, d24: 15, ta: -3.4, hn: [{ d: jourLocal(), cm: 3 }] });
+});
+
+test('fraîche (D-021) : SLF en panne ou alerte rouge -> mesure du dépôt quand même ; plus de 48 h -> null', () => {
+  const panne = { ...ECRIT, MOCK_STATION: '{"status":503,"body":{}}' };
+  const r = lancer('snow-fresh-alert.mjs', slf(3), panne, null, archiveHs([20, 95, -3]));
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.mesure.mesure.hs, 95);
+  const rouge = lancer('snow-fresh-alert.mjs', { status: 400, body: {} }, panne, null, archiveHs([20, 95, -3]));
+  assert.equal(rouge.code, 1);
+  assert.equal(rouge.mesure.mesure.hs, 95);
+  assert.equal(lancer('snow-fresh-alert.mjs', slf(3), panne, null, archiveHs([49, 95, -3])).mesure.mesure, null);
+});
+
+test('fraîche (D-021) : DRY_RUN -> mesure affichée, pas écrite ; écriture impossible -> avertissement, alerte partie', () => {
+  const sec = lancer('snow-fresh-alert.mjs', slf(3), {}, null, archiveHs([1, 95, -3]));
+  assert.match(sec.out, /Mesure ILI2 publiée \(DRY_RUN, pas écrite\) : \{"h":/);
+  assert.equal(sec.mesure, null);
+  // Un dossier à la place du fichier : l'écriture échoue.
+  const r = lancer('snow-fresh-alert.mjs', slf(25), { ...ECRIT, MOCK_STATION: '{"body":[]}' }, null,
+    { ...archiveHs([1, 95, -3]), 'data/neige-mesure.json/x': '' }, { sansMesure: true });
+  assert.match(r.out, /AVERTISSEMENT mesure ILI2 \(page Ski\)/);
+  assert.match(r.out, /ntfy → Neige fraîche/);
+  assert.equal(r.code, 0, r.out);
+});
+
+test('annoncée (D-021) : nébulosité basse demandée et écrite ; absente -> avertissement, vert, alerte partie', () => {
+  const m = prev([0, 7, 5, 0, 0]);
+  m.body.utc_offset_seconds = 3600;
+  const sans = lancer('snow-forecast-alert.mjs', m, REEL);
+  assert.equal(sans.code, 0, sans.out);
+  assert.match(sans.out, /hourly=[^&]*cloud_cover_low/);
+  assert.match(sans.out, /AVERTISSEMENT nébulosité basse \(page Ski\)/);
+  assert.match(sans.out, /ntfy → Neige annoncée/);
+  m.body.hourly_units.cloud_cover_low = '%';
+  m.body.hourly.cloud_cover_low = m.body.hourly.time.map(() => 80);
+  const avec = lancer('snow-forecast-alert.mjs', m, REEL);
+  assert.equal(avec.code, 0, avec.out);
+  assert.doesNotMatch(avec.out, /AVERTISSEMENT nébulosité/);
+  assert.equal(avec.ecran.h.nb.length, avec.ecran.h.cm.length);
+  assert.ok(avec.ecran.h.nb.every((v) => v === 80));
+  assert.deepEqual(avec.ecran.episodes, sans.ecran.episodes);
+});
+
 test('fraîche : HAUSSE_PCT absurde -> verdict à 30 %, run rouge', () => {
   const r = lancer('snow-fresh-alert.mjs', slf(3, 1), { HAUSSE_PCT: '-5' });
   assert.equal(r.code, 1);

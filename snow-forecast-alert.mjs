@@ -410,6 +410,8 @@ async function main() {
     "&hourly=precipitation,temperature_2m,freezing_level_height,rain,showers" +
     // Hauteur au sol du modèle, repli de l'écran sans relevé ILI2 (D-013) :
     ",snow_depth" +
+    // Nébulosité basse, pour la page Ski (D-021) ; retirée du payload TRMNL par wind-alert :
+    ",cloud_cover_low" +
     "&models=meteoswiss_icon_seamless" +
     `&timezone=${encodeURIComponent(TZ)}` +
     "&forecast_days=5" +  // ICON-CH2 plafonne à 120 h
@@ -604,6 +606,9 @@ async function main() {
     ecran.jours = detailJours(data, dates, neige, ecran.jours, POUDRE_REGL);
     ecran.h = heuresDetail(data, Date.now(), neigeHoraire, regl.bornes, { cmH: moyenne.cmH });
     sourceOk("détail des jours (écran)");
+    // Page Ski (D-021) : absente, tout le tableau vaut null, et ça doit se voir.
+    if (ecran.h?.nb.some((v) => v !== null)) sourceOk("nébulosité basse (page Ski)");
+    else if (ecran.h) informatif("nébulosité basse (page Ski)", "cloud_cover_low absent de la réponse Open-Meteo");
   } catch (err) {
     informatif("détail des jours (écran)", err);
   }

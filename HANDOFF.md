@@ -187,6 +187,11 @@ est journalisé dans `data/alertes-neige.csv` ; l'alerte neige fraîche recalcul
 à la demi-heure de 4 stations (`data/neige-hs.csv`, l'API n'en garde que 7 jours) et écrit
 le rapport dans le résumé du job. Information seulement : aucune alerte n'en dépend.
 
+**Page Ski (D-021, 24.12.2026)** : le dépôt privé `ski-app` lit ici, en lecture seule,
+`data/neige-mesure.json` (mesure ILI2, écrit par la seule alerte neige fraîche, pour ne pas
+partager `neige-ecran.json` entre deux workflows simultanés) et `h.nb` de `data/neige-ecran.json`
+(nébulosité basse, retirée du payload par `wind-alert`). Champs : `docs/contrat-trmnl.md`, « Page Ski ».
+
 **Données QA** (`wind-qa.mjs`) : `data/forecasts/AAAA-MM.csv` par mois d'émission,
 `data/qa/AAAA-MM.csv` par mois d'échéance, colonne `modele` (`ms`, `arome`) ; le biais
 des alertes ne lit que `ms`. `data/gradient.csv` : air mesuré − eau, se joint à

@@ -76,7 +76,7 @@ test('les workflows transmettent vraiment l\'entree au script', () => {
   assert.ok(annonce.includes('AFFICHAGE_CM: ${{ vars.AFFICHAGE_NEIGE_CM }}'));
   assert.ok(annonce.includes('data/neige-ecran.json data/alertes-neige.csv data/msl-heures.json data/sources-neige-annoncee.json; do'), 'ecran, journal QA et heures MeteoSuisse dans le commit');
   const fraiche = readFileSync('.github/workflows/snow-fresh-alert.yml', 'utf8');
-  assert.ok(fraiche.includes('data/alertes-neige-qa.csv data/episodes-neige-qa.csv data/neige-hs.csv data/sources-neige-fraiche.json; do'), 'verdicts et HS dans le commit');
+  assert.ok(fraiche.includes('data/alertes-neige-qa.csv data/episodes-neige-qa.csv data/neige-hs.csv data/neige-mesure.json data/sources-neige-fraiche.json; do'), 'verdicts, HS et mesure ILI2 dans le commit');
   assert.ok(fraiche.includes('HAUSSE_PCT: ${{ vars.HAUSSE_NEIGE_PCT }}'), 'tolérance du verdict');
   for (const y of [annonce, fraiche]) assert.ok(y.includes('test/snow-verdict.test.mjs'), 'tests QA neige joués');
   assert.ok(annonce.includes('MSL_AGE_MAX_H: ${{ vars.MSL_AGE_MAX_H }}'));

@@ -402,6 +402,15 @@ test('page detail : releves ILI2 joints, trop vieux -> null', () => {
   assert.equal(lancer({ now: '2026-11-11T10:00:00Z' }, { ...HOOK, fichiers: f }).payload.neige.mesure, null);
 });
 
+test('contrat (D-021) : nebulosite basse retiree du payload, le reste de h intact', () => {
+  const h = { h0: Date.parse('2026-11-08T10:00:00Z') / 1000, cm: [0, 1.2], pl: [0, 0.3], t: [-1, -2] };
+  const de = (x) => lancer({ now: '2026-11-08T10:00:00Z' }, { ...HOOK, fichiers: {
+    'data/neige-ecran.json': JSON.stringify({ maj: '202611081000', lieu: 'Les Collines', episode: null, h: x }) } }).payload.neige.h;
+  assert.deepEqual(de({ ...h, nb: [100, 40] }), h);
+  assert.deepEqual(de(h), h);
+  assert.equal(de(null), null);
+});
+
 test('contrat : plan aligne sur spots[], 7 jours', () => {
   const p = lancer({ vent: venteSamedi('Bellevue') }, HOOK).payload;
   assert.ok(p.plan, 'plan present en saison vent');

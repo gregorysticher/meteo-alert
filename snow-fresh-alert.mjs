@@ -27,11 +27,12 @@
 //   SEUIL_CM=10          → abaisse le seuil (test) ; 0 est accepté
 //   IGNORER_SAISON=true  → force l'analyse hors saison (test en été)
 
-import { readFileSync, writeFileSync, existsSync, appendFileSync } from "fs";
+import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync } from "fs";
 import { notifier, sortieSiEchecs } from "./notify.mjs";
 import { fetchEssai } from "./reseau.mjs";
 import { initSources, informatif, sourceOk, enPanne, bilanSources, erreurDeCode } from "./gravite.mjs";
 import { journaliserMesures, journaliserHs, lire, rapport } from "./snow-qa.mjs";
+import { mesureStation } from "./snow-detail.mjs";
 import {
   lireEnvois, mesuresReference, verdicts, ecrireVerdicts, comparaisonEpisodes, verdictsModeles, ecrireEpisodes,
   rapport as rapportVerdicts,
@@ -74,6 +75,9 @@ const API = "https://measurement-api.slf.ch/public/api/imis/daily-snow";
 const API_STATION = (code) =>
   `https://measurement-api.slf.ch/public/api/imis/station/${code}/measurements?period_in_days=7`;
 const ETAT_FILE = "snow-fresh-alerted.json";
+// Mesure ILI2 publiée pour la page Ski (D-021). Ce script est seul à écrire ce fichier :
+// data/neige-ecran.json appartient à l'alerte annoncée, qui part en même temps.
+const FICHIER_MESURE = "data/neige-mesure.json";
 const TZ = "Europe/Zurich";
 
 const NTFY_TOPIC = process.env.NTFY_TOPIC_NEIGE;
@@ -319,7 +323,7 @@ async function qaNeige() {
   } catch (err) {
     informatif("QA alertes neige", err);
   }
-  if (DRY_RUN) return;
+  if (DRY_RUN) return publierMesure();
   // API SLF injoignable (réseau, 5xx, 429) après son nouvel essai : les stations suivantes
   // sont sautées dans ce run. Une réponse propre à une station (4xx, contenu inattendu)
   // est suivie sous le nom de la station, sans couper les autres.
@@ -352,6 +356,25 @@ async function qaNeige() {
     }
   }
   console.log(`Archive HS à la demi-heure : ${n} ligne(s) ajoutée(s).`);
+  publierMesure();
+}
+
+// Même bloc que `neige.mesure` du payload TRMNL (docs/contrat-trmnl.md), après les relevés de
+// ce run : HN_1D du jour compris. SLF en panne : les relevés déjà au dépôt, null après 48 h.
+function publierMesure() {
+  try {
+    const mesure = mesureStation({ lignesNeige: lire(), station: STATION });
+    const maj = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+    const json = JSON.stringify({ maj, station: STATION, lieu: STATION_NOM, alt: STATION_ALT, mesure }, null, 2);
+    console.log(`Mesure ${STATION} publiée${DRY_RUN ? " (DRY_RUN, pas écrite)" : ""} : ${JSON.stringify(mesure)}`);
+    if (!DRY_RUN) {
+      mkdirSync("data", { recursive: true });
+      writeFileSync(FICHIER_MESURE, json + "\n");
+    }
+    sourceOk("mesure ILI2 (page Ski)");
+  } catch (err) {
+    informatif("mesure ILI2 (page Ski)", err);
+  }
 }
 
 main()
