@@ -18,7 +18,26 @@
         "horizon": "2026-12-24",
         "cmHorizon": 0
       }
+    },
+    {
+      "debut": "2026-12-30",
+      "fin": "2027-01-01",
+      "total": 60.3,
+      "duree": 3,
+      "annule": false,
+      "horizon": "2027-01-01",
+      "cmHorizon": 22.6,
+      "src": "moy",
+      "icon": {
+        "debut": "2026-12-30",
+        "fin": "2027-01-01",
+        "total": 90.6,
+        "duree": 3,
+        "annule": false,
+        "horizon": "2027-01-01",
+        "cmHorizon": 38.5
+      }
     }
   ],
-  "updatedAt": "2026-12-20T08:03:55.606Z"
+  "updatedAt": "2026-12-28T07:03:48.991Z"
 }
