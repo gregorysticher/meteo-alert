@@ -19,3 +19,4 @@ envoye_le,type,debut,fin,annonce_cm,avant_cm,echeance_j,seuil_cm,source
 2026-12-20T08:03Z,baisse,2026-12-19,2026-12-22,33.2,75.2,-1,10,moy
 2026-12-28T07:03Z,nouvelle,2026-12-30,2027-01-01,60.3,,2,10,moy
 2026-12-30T07:03Z,hausse,2026-12-31,2027-01-03,135,60.3,1,10,moy
+2027-01-01T21:44Z,prolonge,2026-12-30,2027-01-04,98.5,135,-2,10,moy

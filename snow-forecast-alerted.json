@@ -1,24 +1,24 @@
 {
   "episodes": [
     {
-      "debut": "2026-12-31",
-      "fin": "2027-01-03",
-      "total": 135,
-      "duree": 4,
+      "debut": "2026-12-30",
+      "fin": "2027-01-04",
+      "total": 98.5,
+      "duree": 6,
       "annule": false,
-      "horizon": "2027-01-03",
-      "cmHorizon": 6.2,
+      "horizon": "2027-01-05",
+      "cmHorizon": 0,
       "src": "moy",
       "icon": {
         "debut": "2026-12-30",
-        "fin": "2027-01-03",
-        "total": 183.6,
-        "duree": 5,
+        "fin": "2027-01-04",
+        "total": 140.3,
+        "duree": 6,
         "annule": false,
-        "horizon": "2027-01-03",
-        "cmHorizon": 9.3
+        "horizon": "2027-01-05",
+        "cmHorizon": 0
       }
     }
   ],
-  "updatedAt": "2026-12-30T07:03:56.944Z"
+  "updatedAt": "2027-01-01T21:44:22.836Z"
 }
